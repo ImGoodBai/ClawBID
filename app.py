@@ -48,6 +48,7 @@ app.mount("/api", api_app)
 
 # 挂载静态文件
 app.mount("/static", StaticFiles(directory=get_resource_path("static")), name="static")
+app.mount("/assets", StaticFiles(directory=get_resource_path("site/landing/assets")), name="landing-assets")
 
 # 设置模板
 templates = Jinja2Templates(directory=get_resource_path("templates"))

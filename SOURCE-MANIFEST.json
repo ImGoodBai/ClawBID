@@ -68,8 +68,8 @@
     },
     {
       "path": "app.py",
-      "sha256": "63b38ee662b91d9408e15e5d12e47897e48061c2362d552e65855a96c4400676",
-      "bytes": 9442
+      "sha256": "26d9c7f6939e29d36e7af662361a9579066e25ab40021d18105da5469a6ac0b6",
+      "bytes": 9551
     },
     {
       "path": "appui.py",
@@ -358,8 +358,8 @@
     },
     {
       "path": "site/landing/index.html",
-      "sha256": "d88f3c4998856a8d2bcbe20abb2058dd9c7c54719c3a9f77ceeaae3f1b414134",
-      "bytes": 17209
+      "sha256": "5f88f7f593e87d65cbb742c080725b9452c75722dac1e48513bfee9a4352cefc",
+      "bytes": 17266
     },
     {
       "path": "skills/aibid-project-orchestrator/SKILL.md",
