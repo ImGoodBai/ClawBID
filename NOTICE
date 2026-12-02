@@ -1,0 +1,13 @@
+ClawBID 古德标书
+Copyright 2025-2026 古德白 and contributors
+
+Project-authored source is distributed under Apache License 2.0. Existing third-party rights remain unchanged. This notice is not a license replacement.
+
+Bundled JavaScript:
+- marked 4.3.0, Christopher Jeffrey and contributors, MIT. static/js/marked.min.js; license: third_party/marked-LICENSE.md.
+- Mermaid 10.6.1, Knut Sveidqvist and contributors, MIT. static/js/mermaid.min.js; license: third_party/mermaid-LICENSE.
+- DOMPurify 3.5.0, Cure53 and contributors, dual Apache-2.0 or MPL-2.0. static/js/purify.min.js; complete upstream license: third_party/DOMPurify-LICENSE.
+
+Python and npm dependencies retain their own copyright and licenses. See third_party/dependency-licenses.json and lockfiles; desktop packaging must retain dependency notices supplied by Electron and its Chromium runtime. No third-party source is relicensed by this project.
+
+Legacy binary/demo databases, customer examples, unknown-provenance icons/screenshots, private mission material and restricted bytecode distribution are excluded from the clean source candidate.

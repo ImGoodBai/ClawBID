@@ -1,0 +1,470 @@
+{
+  "default": {
+    "cover": {
+      "enabled": true,
+      "template": "标准",
+      "projectName": "",
+      "projectSubtitle": "",
+      "company": "投标单位（请填写）",
+      "logoPath": "",
+      "documentType": "投标文件",
+      "date": "auto",
+      "version": "V1.0",
+      "securityLevel": "",
+      "author": "编制人（请填写）",
+      "reviewer": "",
+      "approver": ""
+    },
+    "page": {
+      "size": "A4",
+      "orientation": "portrait",
+      "columns": 1,
+      "margins": {
+        "top": 2.5,
+        "bottom": 2.5,
+        "left": 3.0,
+        "right": 2.0
+      }
+    },
+    "heading": {
+      "numberFormat": "decimal",
+      "styles": {
+        "h1": {
+          "fontSize": 22,
+          "fontName": "黑体",
+          "align": "center",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        },
+        "h2": {
+          "fontSize": 18,
+          "fontName": "黑体",
+          "align": "center",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        },
+        "h3": {
+          "fontSize": 16,
+          "fontName": "黑体",
+          "align": "left",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        },
+        "h4": {
+          "fontSize": 14,
+          "fontName": "黑体",
+          "align": "left",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        },
+        "h5": {
+          "fontSize": 12,
+          "fontName": "黑体",
+          "align": "left",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        },
+        "h6": {
+          "fontSize": 10.5,
+          "fontName": "黑体",
+          "align": "left",
+          "indent": 0,
+          "lineSpacing": 1.5,
+          "bold": true,
+          "color": "#000000"
+        }
+      }
+    },
+    "body": {
+      "fontName": "仿宋",
+      "fontSize": 14,
+      "align": "justify",
+      "firstLineIndent": 2,
+      "lineSpacing": 1.5,
+      "spaceBefore": 0,
+      "spaceAfter": 0
+    },
+    "header": {
+      "enabled": true,
+      "leftText": "",
+      "rightText": "clawBID",
+      "align": "center"
+    },
+    "footer": {
+      "enabled": true,
+      "format": "第 {page} 页 共 {pages} 页",
+      "align": "center",
+      "differentFirstPage": false,
+      "differentOddEven": false
+    },
+    "toc": {
+      "enabled": true,
+      "depth": 3,
+      "showPageNumbers": true,
+      "showLeaders": true
+    },
+    "bid": {
+      "sealLine": {
+        "enabled": false,
+        "position": "right",
+        "text": "投标文件密封线"
+      },
+      "perforationMark": {
+        "enabled": false,
+        "position": "middle",
+        "style": "icon"
+      },
+      "signatureArea": {
+        "enabled": false,
+        "position": "lastPage",
+        "count": 3,
+        "labels": [
+          "法人代表",
+          "项目负责人",
+          "财务负责人"
+        ]
+      }
+    }
+  },
+  "templates": {
+    "标准格式": {
+      "cover": {
+        "enabled": true,
+        "template": "标准",
+        "company": "投标单位（请填写）",
+        "author": "编制人（请填写）",
+        "documentType": "技术方案"
+      },
+      "page": {
+        "margins": {
+          "top": 2.5,
+          "bottom": 2.5,
+          "left": 3.0,
+          "right": 2.0
+        }
+      },
+      "heading": {
+        "numberFormat": "decimal"
+      },
+      "body": {
+        "fontName": "宋体",
+        "fontSize": 14,
+        "lineSpacing": 1.5,
+        "firstLineIndent": 2
+      },
+      "header": {
+        "enabled": true,
+        "rightText": "clawBID"
+      }
+    },
+    "政府公文": {
+      "cover": {
+        "enabled": true,
+        "template": "正式",
+        "company": "投标单位（请填写）",
+        "author": "编制人（请填写）",
+        "documentType": "公文"
+      },
+      "page": {
+        "margins": {
+          "top": 3.7,
+          "bottom": 3.5,
+          "left": 2.8,
+          "right": 2.6
+        }
+      },
+      "heading": {
+        "numberFormat": "chinese",
+        "styles": {
+          "h1": {
+            "fontSize": 22,
+            "fontName": "方正小标宋简体",
+            "align": "center",
+            "bold": true
+          },
+          "h2": {
+            "fontSize": 18,
+            "fontName": "黑体",
+            "align": "center",
+            "bold": true
+          },
+          "h3": {
+            "fontSize": 16,
+            "fontName": "仿宋",
+            "align": "left",
+            "bold": true
+          }
+        }
+      },
+      "body": {
+        "fontName": "仿宋",
+        "fontSize": 16,
+        "lineSpacing": "固定28磅",
+        "firstLineIndent": 2
+      },
+      "header": {
+        "enabled": true,
+        "leftText": "",
+        "rightText": ""
+      },
+      "footer": {
+        "format": "— {page} —"
+      }
+    },
+    "企业标书": {
+      "cover": {
+        "enabled": true,
+        "template": "标准",
+        "company": "投标单位（请填写）",
+        "author": "编制人（请填写）",
+        "documentType": "投标文件",
+        "logoPath": ""
+      },
+      "page": {
+        "margins": {
+          "top": 2.5,
+          "bottom": 2.5,
+          "left": 3.0,
+          "right": 2.0
+        }
+      },
+      "heading": {
+        "numberFormat": "decimal",
+        "styles": {
+          "h1": {
+            "fontSize": 22,
+            "fontName": "黑体",
+            "align": "center",
+            "bold": true
+          },
+          "h2": {
+            "fontSize": 18,
+            "fontName": "黑体",
+            "align": "left",
+            "bold": true
+          },
+          "h3": {
+            "fontSize": 16,
+            "fontName": "黑体",
+            "align": "left",
+            "bold": true
+          }
+        }
+      },
+      "body": {
+        "fontName": "宋体",
+        "fontSize": 14,
+        "lineSpacing": 1.5,
+        "firstLineIndent": 2
+      },
+      "header": {
+        "enabled": true,
+        "leftText": "投标文件",
+        "rightText": "投标单位（请填写）"
+      },
+      "footer": {
+        "enabled": true,
+        "format": "第 {page} 页 共 {pages} 页"
+      },
+      "bid": {
+        "sealLine": {
+          "enabled": true,
+          "position": "left",
+          "text": "━━━━━密━━封━━线━━━━━"
+        },
+        "perforationMark": {
+          "enabled": true,
+          "position": "middle",
+          "style": "icon"
+        },
+        "signatureArea": {
+          "enabled": true,
+          "position": "lastPage",
+          "count": 3,
+          "labels": [
+            "法人代表",
+            "项目负责人",
+            "财务负责人"
+          ]
+        }
+      }
+    },
+    "技术文档": {
+      "cover": {
+        "enabled": true,
+        "template": "简约",
+        "company": "投标单位（请填写）",
+        "author": "编制人（请填写）",
+        "documentType": "技术文档"
+      },
+      "page": {
+        "margins": {
+          "top": 2.0,
+          "bottom": 2.0,
+          "left": 2.5,
+          "right": 2.5
+        }
+      },
+      "heading": {
+        "numberFormat": "decimal",
+        "styles": {
+          "h1": {
+            "fontSize": 20,
+            "fontName": "微软雅黑",
+            "align": "left",
+            "bold": true
+          },
+          "h2": {
+            "fontSize": 16,
+            "fontName": "微软雅黑",
+            "align": "left",
+            "bold": true
+          },
+          "h3": {
+            "fontSize": 14,
+            "fontName": "微软雅黑",
+            "align": "left",
+            "bold": true
+          }
+        }
+      },
+      "body": {
+        "fontName": "微软雅黑",
+        "fontSize": 11,
+        "lineSpacing": 1.3,
+        "firstLineIndent": 0
+      },
+      "header": {
+        "enabled": true,
+        "leftText": "技术文档",
+        "rightText": ""
+      }
+    }
+  },
+  "fontOptions": [
+    {
+      "label": "宋体",
+      "value": "宋体"
+    },
+    {
+      "label": "仿宋",
+      "value": "仿宋"
+    },
+    {
+      "label": "黑体",
+      "value": "黑体"
+    },
+    {
+      "label": "楷体",
+      "value": "楷体"
+    },
+    {
+      "label": "微软雅黑",
+      "value": "微软雅黑"
+    },
+    {
+      "label": "方正小标宋简体",
+      "value": "方正小标宋简体"
+    }
+  ],
+  "fontSizeOptions": [
+    {
+      "label": "初号(42磅)",
+      "value": 42
+    },
+    {
+      "label": "小初(36磅)",
+      "value": 36
+    },
+    {
+      "label": "一号(26磅)",
+      "value": 26
+    },
+    {
+      "label": "小一(24磅)",
+      "value": 24
+    },
+    {
+      "label": "二号(22磅)",
+      "value": 22
+    },
+    {
+      "label": "小二(18磅)",
+      "value": 18
+    },
+    {
+      "label": "三号(16磅)",
+      "value": 16
+    },
+    {
+      "label": "小三(15磅)",
+      "value": 15
+    },
+    {
+      "label": "四号(14磅)",
+      "value": 14
+    },
+    {
+      "label": "小四(12磅)",
+      "value": 12
+    },
+    {
+      "label": "五号(10.5磅)",
+      "value": 10.5
+    },
+    {
+      "label": "小五(9磅)",
+      "value": 9
+    }
+  ],
+  "alignOptions": [
+    {
+      "label": "左对齐",
+      "value": "left"
+    },
+    {
+      "label": "居中",
+      "value": "center"
+    },
+    {
+      "label": "右对齐",
+      "value": "right"
+    },
+    {
+      "label": "两端对齐",
+      "value": "justify"
+    }
+  ],
+  "lineSpacingOptions": [
+    {
+      "label": "单倍行距",
+      "value": 1.0
+    },
+    {
+      "label": "1.15倍行距",
+      "value": 1.15
+    },
+    {
+      "label": "1.5倍行距",
+      "value": 1.5
+    },
+    {
+      "label": "2倍行距",
+      "value": 2.0
+    },
+    {
+      "label": "固定28磅",
+      "value": "固定28磅"
+    }
+  ]
+}

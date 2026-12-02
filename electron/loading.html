@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>clawBID - 启动中</title>
+    <link rel="stylesheet" href="loading.css">
+</head>
+<body>
+    <div class="loading-container">
+        <div class="loading-content">
+            <div class="logo-container">
+                <span class="logo-image" aria-label="ClawBID">CB</span>
+            </div>
+
+            <h1 class="app-title">clawBID</h1>
+            <p class="app-subtitle">智能标书文档生成工具</p>
+
+            <div class="loading-spinner-container">
+                <div class="loading-spinner"></div>
+            </div>
+
+            <div class="status-container">
+                <p class="status-text" id="statusText">正在启动应用...</p>
+                <p class="status-detail" id="statusDetail">初始化服务中</p>
+            </div>
+
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">0%</p>
+            </div>
+        </div>
+
+        <div class="app-info">
+            <p id="versionText">v1.0.11</p>
+        </div>
+    </div>
+
+    <script>
+        // 接收主进程的状态更新
+        if (window.electronAPI) {
+            // 监听启动状态更新
+            window.electronAPI.onLoadingStatus && window.electronAPI.onLoadingStatus((data) => {
+                if (data.status) {
+                    document.getElementById('statusText').textContent = data.status;
+                }
+                if (data.detail) {
+                    document.getElementById('statusDetail').textContent = data.detail;
+                }
+                if (data.progress !== undefined) {
+                    const progressContainer = document.getElementById('progressContainer');
+                    const progressFill = document.getElementById('progressFill');
+                    const progressText = document.getElementById('progressText');
+
+                    progressContainer.style.display = 'block';
+                    progressFill.style.width = data.progress + '%';
+                    progressText.textContent = data.progress + '%';
+                }
+            });
+
+            // 获取版本号
+            window.electronAPI.getCurrentVersion && window.electronAPI.getCurrentVersion().then(version => {
+                document.getElementById('versionText').textContent = 'v' + version;
+            });
+        }
+
+        // 启动状态文本轮播（提升等待体验）
+        const statusMessages = [
+            '正在启动应用...',
+            '正在初始化服务...',
+            '正在连接服务器...',
+            '正在加载资源...'
+        ];
+
+        let messageIndex = 0;
+        const rotateMessage = () => {
+            const statusText = document.getElementById('statusText');
+            if (statusText && !window.customStatusSet) {
+                statusText.textContent = statusMessages[messageIndex];
+                messageIndex = (messageIndex + 1) % statusMessages.length;
+            }
+        };
+
+        // 每3秒切换一次状态文本
+        setInterval(rotateMessage, 3000);
+
+        // 记录自定义状态是否已设置
+        window.customStatusSet = false;
+
+        // 监听自定义状态更新
+        const originalSetText = document.getElementById('statusText').textContent;
+        Object.defineProperty(document.getElementById('statusText'), 'textContent', {
+            set: function(value) {
+                this.innerText = value;
+                if (value !== originalSetText && !statusMessages.includes(value)) {
+                    window.customStatusSet = true;
+                }
+            },
+            get: function() {
+                return this.innerText;
+            }
+        });
+    </script>
+</body>
+</html>

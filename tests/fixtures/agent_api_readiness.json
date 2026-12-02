@@ -1,0 +1,47 @@
+{
+  "project_name_prefix": "Agent API Readiness",
+  "specifications": {
+    "technical": "系统需支持章节级写回、稳定 section_id、按章节编译与导出，并保留可审计的请求与状态证据。",
+    "scoring": "重点考察方案完整性、章节结构一致性、 revision 冲突控制、导出稳定性和自动化验证覆盖率。"
+  },
+  "workspace_outline": [
+    {
+      "title": "项目理解",
+      "children": []
+    },
+    {
+      "title": "实施方案",
+      "children": [
+        {
+          "title": "工作分解结构",
+          "children": []
+        },
+        {
+          "title": "质量保障",
+          "children": []
+        }
+      ]
+    }
+  ],
+  "workspace_section_content": {
+    "项目理解": "本章节用于确认项目目标、交付边界与执行约束，确保后续章节编写和验收标准对齐。",
+    "工作分解结构": "本章节给出里程碑、角色分工与阶段产物，强调 Agent 与人工链路并行推进。",
+    "质量保障": "本章节说明 revision 校验、状态快照、失败归档与导出回放机制，保证问题可回溯。"
+  },
+  "engine_outline_generate": {
+    "max_level": 3,
+    "template": "标准投标书模板"
+  },
+  "document_generate_options": {
+    "options": {
+      "enable_charts": false,
+      "enable_images": false,
+      "word_count_per_section": 400
+    }
+  },
+  "source_document": {
+    "filename": "agent-api-source.pdf",
+    "content_type": "application/pdf",
+    "content": "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n5 0 obj\n<< /Length 64 >>\nstream\nBT /F1 14 Tf 72 720 Td (Synthetic Agent API test document) Tj ET\nendstream\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000311 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n425\n%%EOF\n"
+  }
+}

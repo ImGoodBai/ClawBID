@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} - 项目列表</title>
+    <link rel="stylesheet" href="/static/css/theme-root.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/purify.min.js"></script>
+    <script src="/static/js/safe-html.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="title-container">
+                    <h1>{{ app_name }}</h1>
+                    <p class="subtitle">本地运行，自带模型，按章节生成可编辑标书草稿</p>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="/">首页</a></li>
+                        <li class="active"><a href="/projects">项目列表</a></li>
+                        <li><a href="/settings">设置中心</a></li>
+                        <li><a href="https://github.com/ImGoodBai" target="_blank">联系我</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <div class="projects-header">
+                <h2>项目列表</h2>
+                <button class="btn-primary" id="btn-new-project">新建项目</button>
+            </div>
+            
+            <div class="projects-list">
+                <table id="projects-table">
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>项目名称</th>
+                            <th>创建日期</th>
+                            <th>状态</th>
+                            <th>章节进度</th>
+                            <th>生成任务</th>
+                            <th>数据结果</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projects-body">
+                        <!-- 项目列表将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+                <div id="no-projects" class="hidden">
+                    <p>暂无项目，请点击"新建项目"按钮创建。</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <footer>
+        <p>&copy; {{ app_name }} | {{ app_author }} 出品 | 主页：<a href="{{ app_website }}">{{ app_website }}</a> | V{{ app_version }} {{ app_date }}</p>
+    </footer>
+
+    <!-- 引入Modal模态框库 -->
+    <script src="/static/js/modal.js"></script>
+    <!-- 引入统一API请求封装 -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/projects.js"></script>
+</body>
+</html>

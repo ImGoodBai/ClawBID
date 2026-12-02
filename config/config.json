@@ -1,0 +1,79 @@
+{
+  "app": {
+    "name": "ClawBID 古德标书",
+    "author": "古德白",
+    "website": "https://clawbid.cn/",
+    "debug": false,
+    "upload_folder": "uploads",
+    "allowed_extensions": [
+      "pdf",
+      "doc",
+      "docx"
+    ],
+    "download_url": "",
+    "contact_url": "https://github.com/ImGoodBai",
+    "demo_url": "#product-flow"
+  },
+  "database": {
+    "path": "aibid.db"
+  },
+  "ai": {
+    "provider": "openai",
+    "api_key": "",
+    "api_base": "https://api.openai.com/v1",
+    "model": "",
+    "temperature": 0.7,
+    "max_tokens": 8000,
+    "connect_timeout_seconds": 10,
+    "request_timeout_seconds": 180,
+    "extract_timeout_seconds": 180,
+    "outline_timeout_seconds": 240,
+    "section_timeout_seconds": 240,
+    "request_max_attempts": 3,
+    "retry_backoff_seconds": 2
+  },
+  "prompts": {
+    "extract_specs": "请作为一个专业的标书分析专家，从以下招标文档中提取技术指标和评分标准。\n\n重要要求：\n1. 必须返回纯JSON格式，不要添加任何解释文字或markdown标记\n2. JSON结构必须是：{{\"technical\": \"技术指标内容\", \"scoring\": \"评分标准内容\"}}\n3. technical字段：提取所有技术指标和技术要求\n4. scoring字段：提取所有评分标准和评分规则\n5. 如果文档中没有相关内容，对应字段填写\"无明确说明\"\n\n返回示例：\n{{\"technical\": \"1. 设备性能要求\\n2. 技术参数标准\", \"scoring\": \"1. 技术评分（60分）\\n2. 价格评分（40分）\"}}\n\n招标文档内容：\n{document_content}\n\n请直接返回JSON，不要添加任何其他内容：",
+    "generate_outline": "请作为专业的标书技术方案大纲生成器，根据参考模板、技术指标和评分标准，只生成技术部分大纲，并且只返回合法 JSON。\n\n要求：\n1. 顶级键必须是\"outline\"，值必须是数组。\n2. 每个节点必须包含 title、writing_guide、depth。\n3. title 不能带编号。\n4. writing_guide 保持简洁，20 到 60 字。\n5. 最大层级不能超过 {max_level}。\n6. 所有叶子节点的 depth 必须等于 {max_level}；如果不够，请补 children。\n7. children 如果存在，必须是数组。\n8. 不要输出 markdown、解释、代码块、额外文本。\n\n参考模板：\n{template}\n\n技术指标：\n{technical_specs}\n\n评分标准：\n{scoring_criteria}\n\n返回示例：{{\"outline\":[{{\"title\":\"章节标题\",\"writing_guide\":\"撰写要求\",\"depth\":1,\"children\":[]}}]}}",
+    "generate_section": "请作为一个专业的标书大纲生成器，请根据以下大纲和要求，直接撰写标书的第{section_id}节《{section_title}》内容。内容前后不要加多余的话，不要加章节编号和标题，直接写正文。\n\n撰写要求：{writing_guide}\n\n技术指标：\n{technical_specs}\n\n评分标准：\n{scoring_criteria}\n\n字数要求：{word_count}字左右。{chart_requirement}{image_requirement}"
+  },
+  "outline_templates": [
+    {
+      "name": "标准投标书模板",
+      "template": "1. 公司背景\n2. 项目概述\n3. 技术架构\n4. 功能设计\n5. 项目管理\n6. 测试方案\n7. 部署计划\n8. 培训支持\n9. 维护方案"
+    },
+    {
+      "name": "IT项目投标书模板",
+      "template": "1. 公司背景\n2. 项目概述\n3. 技术架构\n4. 功能设计\n5. 项目管理\n6. 测试方案\n7. 部署计划\n8. 培训支持\n9. 维护方案"
+    },
+    {
+      "name": "工程项目投标书模板",
+      "template": "1. 企业资质\n2. 项目概况\n3. 施工方案\n4. 技术标准\n5. 材料设备\n6. 进度计划\n7. 质量控制\n8. 安全管理\n9. 环保措施\n10. 成本分析"
+    }
+  ],
+  "mermaid": {
+    "render_method": "electron",
+    "electron_service_url": "http://localhost:9999/render-mermaid",
+    "fallback_to_selenium": false,
+    "chromium": {
+      "binary_path": "",
+      "driver_path": ""
+    }
+  },
+  "timeout": {
+    "uvicorn_keep_alive": 30,
+    "uvicorn_graceful_shutdown": 30,
+    "http_request": 300,
+    "webdriver_script": 240,
+    "webdriver_page_load": 240,
+    "mermaid_render_total": 240,
+    "mermaid_render_check_interval": 1,
+    "api_request": 180
+  },
+  "task": {
+    "concurrent_generation": 3
+  },
+  "agent": {
+    "token": ""
+  }
+}

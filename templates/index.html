@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="/static/css/theme-root.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/modal.css">
+    <link rel="stylesheet" href="/static/css/export.css">
+    <!-- 引入Marked.js库 -->
+    <script src="/static/js/marked.min.js"></script>
+    <!-- 引入Mermaid JS库 -->
+    <script src="/static/js/mermaid.min.js"></script>
+    <!-- 引入Modal模态框库 -->
+    <script src="/static/js/modal.js"></script>
+    <!-- 引入统一API请求封装 -->
+    <script src="/static/js/api.js"></script>
+    <script>
+        // 配置Marked.js，启用表格支持
+        document.addEventListener('DOMContentLoaded', function() {
+            marked.setOptions({
+                breaks: true,       // 启用换行支持
+                gfm: true,          // 启用GitHub风格Markdown
+                tables: true,       // 启用表格支持
+                headerIds: true,    // 启用标题ID
+                mangle: false,      // 不转义HTML
+                pedantic: false     // 不那么严格的标准
+            });
+        });
+    </script>
+    <script src="/static/js/purify.min.js"></script>
+    <script src="/static/js/safe-html.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="title-container">
+                    <h1>{{ app_name }}</h1>
+                    <p class="subtitle">本地运行，自带模型，按章节生成可编辑标书草稿</p>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="/">首页</a></li>
+                        <li><a href="/projects">项目列表</a></li>
+                        <li><a href="/settings">设置中心</a></li>
+                        <li><a href="https://github.com/ImGoodBai" target="_blank">联系我</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div class="header-nav-container">
+                <div class="back-button-container">
+                    <a href="/projects" class="back-button">← 返回</a>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-step active" data-step="1">第1步 附件上传</div>
+                    <div class="progress-step" data-step="2">第2步 资料确认</div>
+                    <div class="progress-step" data-step="3">第3步 大纲生成</div>
+                    <div class="progress-step" data-step="4">第4步 文档生成</div>
+                    <div class="progress-step" data-step="5">第5步 检验导出</div>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- 第一页：附件上传 -->
+            <section id="page-1" class="page active">
+                <h2>招标书附件上传</h2>
+                <div class="mock-data-container">
+                    <button class="btn-secondary" id="load-mock-data">
+                        <i class="fas fa-vial"></i> 载入模拟数据看一下效果
+                    </button>
+                </div>
+                <div class="upload-area">
+                    <div class="upload-box" id="upload-box">
+                        <p>拖拽文件到此处或点击上传</p>
+                        <p class="small">支持格式：pdf、doc、docx、txt、md，文字超过3万字，需要在设置中配置长上下文的大模型。不然会超长报错。</p>
+                        <input type="file" id="file-upload" accept=".pdf,.doc,.docx" hidden>
+                        <button class="btn-primary" id="btn-upload">上传</button>
+                    </div>
+                </div>
+                <div class="option-box">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="enable-ocr" disabled>
+                        <span class="checkmark"></span>
+                        启用OCR识别（功能暂未实现）
+                    </label>
+                </div>
+                <div class="file-status" id="file-status">
+                    <p>文件状态：</p>
+                    <p id="status-text">未上传</p>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-primary" id="btn-extract" disabled>提取资料</button>
+                    <button class="btn-secondary" id="btn-skip">跳过，手动输入资料</button>
+                </div>
+                <div class="loading-overlay" id="loading-extract" style="display: none;">
+                    <div class="loading-content">
+                        <p id="loading-extract-title">正在提取文件内容...</p>
+                        <p id="loading-extract-message">请稍候...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="loading-extract-progress" style="width: 8%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 第二页：资料确认 -->
+            <section id="page-2" class="page">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">资料确认与编辑</h2>
+                    <button class="btn-primary" id="btn-save-and-next-2">保存并下一步</button>
+                </div>
+                <div class="specs-container">
+                    <div class="specs-box">
+                        <h3>技术指标：</h3>
+                        <textarea id="technical-specs" placeholder="请输入技术指标，每行一条..."></textarea>
+                    </div>
+                    <div class="specs-box">
+                        <h3>评分标准：</h3>
+                        <textarea id="scoring-criteria" placeholder="请输入评分标准，每行一条..."></textarea>
+                    </div>
+                </div>
+                <div class="action-buttons" style="display: none;">
+                    <button class="btn-secondary" id="btn-prev-2">上一步</button>
+                    <button class="btn-primary" id="btn-save-specs">保存</button>
+                    <button class="btn-secondary" id="btn-reextract" style=" display: none; " disabled>重新提取</button>
+                    <button class="btn-primary" id="btn-next-2">下一步</button>
+                </div>
+                <div class="message-box" id="save-message" style="display: none;">
+                    <p>资料已保存成功！</p>
+                </div>
+            </section>
+
+            <!-- 第三页：大纲生成 -->
+            <section id="page-3" class="page">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">标书大纲生成</h2>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <div class="display-mode" style="display: flex; gap: 0; border: 1px solid #ddd; border-radius: 4px; overflow: hidden;">
+                            <label class="radio-container page3-view-btn" style="margin: 0; padding: 8px 16px; border-right: 1px solid #ddd; cursor: pointer;">
+                                <input type="radio" name="display-mode-page3" value="tree" checked style="margin-right: 5px;">
+                                <span>可视化树形</span>
+                            </label>
+                            <label class="radio-container page3-view-btn" style="margin: 0; padding: 8px 16px; cursor: pointer;">
+                                <input type="radio" name="display-mode-page3" value="json" style="margin-right: 5px;">
+                                <span>JSON格式</span>
+                            </label>
+                        </div>
+                        <button class="btn-primary" id="btn-generate-outline">生成大纲</button>
+                        <button class="btn-primary" id="btn-next-3" style="display: none;">下一步</button>
+                    </div>
+                </div>
+                <div class="config-area">
+                    <div class="config-item">
+                        <label for="max-level">大纲最大层级：</label>
+                        <select id="max-level">
+                            <option value="1">1级</option>
+                            <option value="2">2级</option>
+                            <option value="3" selected>3级</option>
+                            <option value="4">4级</option>
+                            <option value="5">5级</option>
+                            <option value="6">6级</option>
+                            <option value="7">7级</option>
+                        </select>
+                    </div>
+                    <div class="config-item">
+                        <label for="outline-template">大纲参考模板：</label>
+                        <select id="outline-template">
+                            <option value="标准投标书模板">标准投标书模板</option>
+                            <option value="IT项目投标书模板">IT项目投标书模板</option>
+                            <option value="工程项目投标书模板">工程项目投标书模板</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="outline-preview">
+                    <div class="outline-content outline-container outline-view-mode">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="margin: 0;">章节列表：</h3>
+                            <div style="display: flex; gap: 5px;">
+                                <button id="btn-toggle-all-page3" class="btn-small" data-expanded="true" title="收起所有章节">全部展开</button>
+                            </div>
+                        </div>
+                        <div id="outline-tree-view" class="section-tree"></div>
+                        <pre id="outline-json" style="display: none;"></pre>
+                    </div>
+                </div>
+                <div class="action-buttons" style="display: none;">
+                    <button class="btn-secondary" id="btn-prev-3">上一步</button>
+                    <button class="btn-secondary" id="btn-save-outline" style=" display: none; ">保存</button>
+                </div>
+                <div class="loading-overlay" id="loading-outline" style="display: none;">
+                    <div class="loading-content">
+                        <p id="loading-outline-title">正在生成大纲...</p>
+                        <p id="loading-outline-message">请稍候...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="loading-outline-progress" style="width: 8%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 第四页：文档生成 -->
+            <section id="page-4" class="page">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h2 style="margin: 0;">文档生成</h2>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <div class="view-toggle-buttons" style="display: none;">
+                            <label class="radio-container page4-view-btn" style="margin: 0; padding: 8px 16px; border: 1px solid #ddd; border-right: none; border-radius: 4px 0 0 4px; cursor: pointer;">
+                                <input type="radio" name="view-mode-page4" value="content" checked style="margin-right: 5px;">
+                                <span>内容视图</span>
+                            </label>
+                            <label class="radio-container page4-view-btn" style="margin: 0; padding: 8px 16px; border: 1px solid #ddd; border-radius: 0 4px 4px 0; cursor: pointer;">
+                                <input type="radio" name="view-mode-page4" value="outline" style="margin-right: 5px;">
+                                <span>大纲视图</span>
+                            </label>
+                        </div>
+                        <button class="btn-primary" id="btn-generate-document">生成全文</button>
+                        <button class="btn-secondary" id="btn-stop-generation" style="display: none;">中断生成</button>
+                        <button class="btn-primary" id="btn-next-4" style="display: none;">下一步</button>
+                    </div>
+                </div>
+                <div class="page-header" style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+                    <div class="header-controls" style="justify-content: flex-start;">
+                        <div class="progress-stats">
+                            <span>章节数：<span id="leaf-section-count">0</span></span>
+                            <span>单节字数：
+                                <select id="word-count" onchange="updateEstimatedWordCount()" style="padding: 2px 5px; border: 1px solid #ddd; border-radius: 3px;">
+                                    <option value="500" selected>500字</option>
+                                    <option value="1000">1000字</option>
+                                    <option value="2000">2000字</option>
+                                    <option value="3000">3000字</option>
+                                    <option value="5000">5000字</option>
+                                    <option value="8000">8000字</option>
+                                    <option value="10000">10000字</option>
+                                </select>
+                            </span>
+                            <span>预计：<span id="estimated-word-count">0</span>字</span>
+                            <span style="color: #ccc;">|</span>
+                            <span>已生成：<span id="total-word-count">0</span>字</span>
+                            <span>生成进度：<span id="generation-progress-text">0%</span><span id="generation-spinner" class="generation-spinner" style="display: none;"></span></span>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar">1
+                                    <div class="progress-fill" id="generation-progress" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="view-mode-selector" style="display: none;">
+                            <label class="radio-container">
+                                <input type="radio" name="content-view-mode" value="chapter" checked>
+                                <span class="radio-mark"></span>
+                                章节视图
+                            </label>
+                            <label class="radio-container">
+                                <input type="radio" name="content-view-mode" value="full">
+                                <span class="radio-mark"></span>
+                                全文视图
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="config-area">
+                    <div class="config-item">
+                        <label style="margin-right: 10px; font-weight: 500;">流程图：</label>
+                        <div class="level-buttons" data-group="chart-level">
+                            <button class="level-btn" data-value="无">无</button>
+                            <button class="level-btn active" data-value="少">少</button>
+                            <button class="level-btn" data-value="中等">中等</button>
+                            <button class="level-btn" data-value="多">多</button>
+                        </div>
+                    </div>
+                    <div class="config-item">
+                        <label style="margin-right: 10px; font-weight: 500;">生成配图：</label>
+                        <div class="level-buttons" data-group="image-level">
+                            <button class="level-btn active" data-value="无">无</button>
+                            <button class="level-btn" data-value="少">少</button>
+                            <button class="level-btn" data-value="中等">中等</button>
+                            <button class="level-btn" data-value="多">多</button>
+                        </div>
+                    </div>
+                    <div class="config-item">
+                        <label style="margin-right: 10px; font-weight: 500;">表格：</label>
+                        <div class="level-buttons" data-group="table-level">
+                            <button class="level-btn" data-value="无">无</button>
+                            <button class="level-btn active" data-value="少">少</button>
+                            <button class="level-btn" data-value="中等">中等</button>
+                            <button class="level-btn" data-value="多">多</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="document-container">
+                <div class="section-list">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h3 style="margin: 0;">章节列表：</h3>
+                            <div style="display: flex; gap: 5px;">
+                                <button id="btn-toggle-all" class="btn-small" data-expanded="true" title="收起所有章节">全部展开</button>
+                            </div>
+                        </div>
+                        <div id="section-tree" class="section-tree"></div>
+                    </div>
+                    <div class="content-preview">
+                        <p class="section-info">当前章节：
+                            <span id="current-section">-</span>
+                            <span id="current-section-title">-</span>
+                        </p>
+
+                        <!-- 章节视图 -->
+                        <div id="chapter-view-container">
+                            <div class="section-guide">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>撰写要求：</span>
+                                    <div>
+                                        <button id="btn-edit-guide" class="btn-small">编辑</button>
+                                        <button id="btn-save-guide" class="btn-small" style="display:none;">保存</button>
+                                        <button id="btn-cancel-guide" class="btn-small" style="display:none;">取消</button>
+                                    </div>
+                                </h4>
+                                <div id="section-guide-content"></div>
+                                <textarea id="section-guide-editor"></textarea>
+                            </div>
+                            <div class="section-content">
+                                <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span>生成内容：</span>
+                                    <div>
+                                        <button id="btn-edit-content" class="btn-small">编辑</button>
+                                        <button id="btn-save-content" class="btn-small" style="display:none;">保存</button>
+                                        <button id="btn-cancel-content" class="btn-small" style="display:none;">取消</button>
+                                        <button id="btn-regenerate-content" class="btn-small">重新生成</button>
+                                    </div>
+                                </h4>
+                                <div id="section-content-markdown" class="markdown-body"></div>
+                                <textarea id="section-content-editor"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 完整视图 -->
+                        <div id="full-view-container">
+                            <div id="full-content-markdown" class="markdown-body"></div>
+                        </div>
+
+
+                    </div>
+                <div class="action-buttons" style="display: none;">
+                    <button class="btn-secondary" id="btn-prev-4">上一步</button>
+                </div>
+            </section>
+
+            <!-- 第五页：检验导出 -->
+            <section id="page-5" class="page">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;">标书内容检验与导出</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-primary" id="btn-export-markdown">导出Markdown</button>
+                        <button class="btn-primary" id="btn-export-word">导出Word</button>
+                    </div>
+                </div>
+                <div id="word-export-status" class="export-status" aria-live="polite"></div>
+
+                <!-- 主容器：左右布局 -->
+                <div class="export-container">
+                    <!-- 左侧：文档预览区 -->
+                    <div class="preview-panel" id="preview-panel">
+                        <div class="panel-header">
+                            <h3>📄 文档预览</h3>
+                            <div class="preview-mode-switch">
+                                <label class="radio-label">
+                                    <input type="radio" name="preview-mode" value="normal">
+                                    <span>普通预览</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="preview-mode" value="formatted" checked>
+                                    <span>格式化预览</span>
+                                </label>
+                                <button class="btn-small" id="btn-refresh-preview">刷新预览</button>
+                            </div>
+                        </div>
+                        <div class="document-info">
+                            <span>总字数：<strong id="final-word-count">0</strong>字</span>
+                            <span>图表：<strong id="chart-count">0</strong>个</span>
+                            <span>图片：<strong id="image-count">0</strong>张</span>
+                        </div>
+
+                        <!-- 普通预览容器 -->
+                        <div id="normal-preview-container" style="display:none;">
+                            <div id="normal-markdown" class="markdown-body final-preview"></div>
+                        </div>
+
+                        <!-- 格式化预览容器 -->
+                        <div id="formatted-preview-container">
+                            <div id="final-markdown" class="markdown-body final-preview"></div>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：格式设置面板 -->
+                    <div class="settings-panel" id="settings-panel">
+                        <div class="panel-header">
+                            <h3>⚙️ 导出格式设置</h3>
+                            <button class="btn-small" id="btn-toggle-settings" onclick="toggleSettingsPanel()" title="收起/展开">◀</button>
+                        </div>
+
+                        <!-- 快速模板 -->
+                        <div class="quick-templates">
+                            <label>快速模板：</label>
+                            <button class="template-btn" data-template="标准格式">标准格式</button>
+                            <button class="template-btn" data-template="政府公文">政府公文</button>
+                            <button class="template-btn" data-template="企业标书">企业标书</button>
+                            <button class="template-btn" data-template="技术文档">技术文档</button>
+                        </div>
+
+                        <!-- 配置分组区域 -->
+                        <div class="export-settings">
+
+                            <!-- 1. 封面设置 -->
+                            <div class="setting-group" data-group="cover">
+                                <div class="group-header">
+                                    
+                                    <span>封面设置</span>
+                                </div>
+                                <div class="group-content">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="cover-enabled" checked>
+                                        <span class="checkmark"></span>
+                                        生成封面
+                                    </label>
+
+                                    <div class="form-row">
+                                        <label>封面模板：</label>
+                                        <select id="cover-template">
+                                            <option value="标准">标准</option>
+                                            <option value="简约">简约</option>
+                                            <option value="正式">正式</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>项目名称：</label>
+                                        <input type="text" id="cover-project-name" placeholder="自动读取项目名称">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>项目副标题：</label>
+                                        <input type="text" id="cover-project-subtitle" placeholder="可选">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>编制单位：</label>
+                                        <input type="text" id="cover-company" value="投标单位（请填写）">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>文档类型：</label>
+                                        <input type="text" id="cover-doctype" value="投标文件">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>编制日期：</label>
+                                        <input type="date" id="cover-date">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>文档修订号：</label>
+                                        <input type="text" id="cover-version" value="V1.0">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>编制人：</label>
+                                        <input type="text" id="cover-author" value="编制人（请填写）">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. 页面设置 -->
+                            <div class="setting-group" data-group="page">
+                                <div class="group-header">
+                                    
+                                    <span>页面设置</span>
+                                </div>
+                                <div class="group-content">
+                                    <div class="form-row">
+                                        <label>纸张大小：</label>
+                                        <select id="page-size">
+                                            <option value="A4" selected>A4</option>
+                                            <option value="A3">A3</option>
+                                            <option value="Letter">Letter</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>纸张方向：</label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="page-orientation" value="portrait" checked>
+                                            <span class="radio-mark"></span>纵向
+                                        </label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="page-orientation" value="landscape">
+                                            <span class="radio-mark"></span>横向
+                                        </label>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>页边距(cm)：</label>
+                                    </div>
+                                    <div class="margin-inputs">
+                                        <div>上: <input type="number" id="margin-top" value="2.5" step="0.1" min="0"></div>
+                                        <div>下: <input type="number" id="margin-bottom" value="2.5" step="0.1" min="0"></div>
+                                        <div>左: <input type="number" id="margin-left" value="3.0" step="0.1" min="0"></div>
+                                        <div>右: <input type="number" id="margin-right" value="2.0" step="0.1" min="0"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. 标题格式 -->
+                            <div class="setting-group" data-group="heading">
+                                <div class="group-header">
+                                    
+                                    <span>标题格式</span>
+                                </div>
+                                <div class="group-content">
+                                    <div class="form-row">
+                                        <label>编号格式：</label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="heading-number" value="chinese">
+                                            <span class="radio-mark"></span>第一章/第一节
+                                        </label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="heading-number" value="decimal" checked>
+                                            <span class="radio-mark"></span>1.1/1.1.1
+                                        </label>
+                                    </div>
+
+                                    <div class="heading-styles-table">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>级别</th>
+                                                    <th>字号</th>
+                                                    <th>字体</th>
+                                                    <th>对齐</th>
+                                                    <th>加粗</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr><td>H1</td><td><input type="number" id="h1-size" value="22" min="8" max="72"></td><td><select id="h1-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h1-align"><option value="center">居中</option><option value="left">左对齐</option></select></td><td><input type="checkbox" id="h1-bold" checked></td></tr>
+                                                <tr><td>H2</td><td><input type="number" id="h2-size" value="18" min="8" max="72"></td><td><select id="h2-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h2-align"><option value="center">居中</option><option value="left">左对齐</option></select></td><td><input type="checkbox" id="h2-bold" checked></td></tr>
+                                                <tr><td>H3</td><td><input type="number" id="h3-size" value="16" min="8" max="72"></td><td><select id="h3-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h3-align"><option value="left" selected>左对齐</option><option value="center">居中</option></select></td><td><input type="checkbox" id="h3-bold" checked></td></tr>
+                                                <tr><td>H4</td><td><input type="number" id="h4-size" value="14" min="8" max="72"></td><td><select id="h4-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h4-align"><option value="left" selected>左对齐</option><option value="center">居中</option></select></td><td><input type="checkbox" id="h4-bold" checked></td></tr>
+                                                <tr><td>H5</td><td><input type="number" id="h5-size" value="12" min="8" max="72"></td><td><select id="h5-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h5-align"><option value="left" selected>左对齐</option><option value="center">居中</option></select></td><td><input type="checkbox" id="h5-bold" checked></td></tr>
+                                                <tr><td>H6</td><td><input type="number" id="h6-size" value="10.5" min="8" max="72"></td><td><select id="h6-font"><option>黑体</option><option>宋体</option><option>仿宋</option></select></td><td><select id="h6-align"><option value="left" selected>左对齐</option><option value="center">居中</option></select></td><td><input type="checkbox" id="h6-bold" checked></td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. 正文格式 -->
+                            <div class="setting-group" data-group="body">
+                                <div class="group-header">
+                                    
+                                    <span>正文格式</span>
+                                </div>
+                                <div class="group-content">
+                                    <div class="form-row">
+                                        <label>字体：</label>
+                                        <select id="body-font">
+                                            <option value="宋体">宋体</option>
+                                            <option value="仿宋" selected>仿宋</option>
+                                            <option value="黑体">黑体</option>
+                                            <option value="楷体">楷体</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>字号：</label>
+                                        <select id="body-size">
+                                            <option value="12">小四(12磅)</option>
+                                            <option value="14" selected>四号(14磅)</option>
+                                            <option value="16">三号(16磅)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>行间距：</label>
+                                        <select id="body-line-spacing">
+                                            <option value="1.0">单倍</option>
+                                            <option value="1.5" selected>1.5倍</option>
+                                            <option value="2.0">2倍</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>首行缩进：</label>
+                                        <input type="number" id="body-indent" value="2" min="0" max="4"> 字符
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. 页眉页脚 -->
+                            <div class="setting-group" data-group="header">
+                                <div class="group-header">
+                                    
+                                    <span>页眉页脚</span>
+                                </div>
+                                <div class="group-content" >
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="header-enabled" checked>
+                                        <span class="checkmark"></span>
+                                        显示页眉
+                                    </label>
+
+                                    <div class="form-row">
+                                        <label>页眉左侧：</label>
+                                        <input type="text" id="header-left" value="" placeholder="左侧文字">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <label>页眉右侧：</label>
+                                        <input type="text" id="header-right" value="clawBID" placeholder="右侧文字">
+                                    </div>
+
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="footer-enabled" checked>
+                                        <span class="checkmark"></span>
+                                        显示页脚
+                                    </label>
+
+                                    <div class="form-row">
+                                        <label>页码格式：</label>
+                                        <select id="footer-format">
+                                            <option value="第 {page} 页 共 {pages} 页" selected>第 X 页 共 X 页</option>
+                                            <option value="— {page} —">— X —</option>
+                                            <option value="{page}/{pages}">X/X</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. 目录设置 -->
+                            <div class="setting-group" data-group="toc">
+                                <div class="group-header">
+                                    
+                                    <span>目录设置</span>
+                                </div>
+                                <div class="group-content" >
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="toc-enabled" checked>
+                                        <span class="checkmark"></span>
+                                        生成目录
+                                    </label>
+
+                                    <div class="form-row">
+                                        <label>目录深度：</label>
+                                        <select id="toc-depth">
+                                            <option value="1">1级</option>
+                                            <option value="2">2级</option>
+                                            <option value="3" selected>3级</option>
+                                            <option value="4">4级</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 7. 标书专用 -->
+                            <div class="setting-group" data-group="bid">
+                                <div class="group-header">
+                                    
+                                    <span>标书专用设置</span>
+                                </div>
+                                <div class="group-content" >
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="seal-line-enabled">
+                                        <span class="checkmark"></span>
+                                        添加密封线
+                                    </label>
+
+                                    <div class="form-row">
+                                        <label>密封线位置：</label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="seal-position" value="left" checked>
+                                            <span class="radio-mark"></span>左侧
+                                        </label>
+                                        <label class="radio-container">
+                                            <input type="radio" name="seal-position" value="right">
+                                            <span class="radio-mark"></span>右侧
+                                        </label>
+                                    </div>
+
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="signature-enabled">
+                                        <span class="checkmark"></span>
+                                        签字盖章位置预留
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- 配置管理按钮 -->
+                        <div class="config-actions">
+                            <button class="btn-small" id="btn-save-config">保存配置</button>
+                            <button class="btn-small" id="btn-reset-config">恢复默认</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 导出按钮区 -->
+                <div class="action-buttons" style="display: none;">
+                    <button class="btn-secondary" id="btn-prev-5">上一步</button>
+                </div>
+
+                <!-- Loading遮罩 -->
+                <div class="loading-overlay" id="loading-export" style="display: none;">
+                    <div class="loading-content">
+                        <p>正在生成文档...</p>
+                        <p>请稍候...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; {{ app_name }} | {{ app_author }} 出品 | 主页：<a href="{{ app_website }}">{{ app_website }}</a> | V{{ app_version }} {{ app_date }}</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js?v=1.1.0-rc.1"></script>
+    <script src="/static/js/export.js"></script>
+</body>
+</html>
+
+
+
+
+

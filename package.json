@@ -1,0 +1,97 @@
+{
+  "name": "clawbid-desktop",
+  "version": "1.1.0-rc.1",
+  "description": "clawBID - 智能标书文档生成工具",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "chcp 65001 && electron . --dev",
+    "dev:linux": "electron . --dev",
+    "build": "electron-builder",
+    "build:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-windows.ps1",
+    "build:windows:ci": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-windows.ps1 -SkipApiTests",
+    "python-main": "python app.py",
+    "python-appui": "python appui.py",
+    "server:test": "python scripts/run_test_server.py",
+    "test:api": "python tests/run_api_smoke.py",
+    "test:agent-api": "python tests/run_agent_api_readiness.py",
+    "test:e2e:smoke": "node scripts/run-ui-smoke.mjs",
+    "test:local:collect": "bash scripts/run-local-regression.sh"
+  },
+  "keywords": [
+    "electron",
+    "ai",
+    "bidding",
+    "document",
+    "generator"
+  ],
+  "author": "古德白",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "axios": "1.21.1",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "iconv-lite": "0.7.3",
+    "playwright": "1.59.1",
+    "puppeteer": "25.19.0",
+    "tree-kill": "1.2.2"
+  },
+  "build": {
+    "appId": "com.aibid2.desktop",
+    "productName": "clawBID",
+    "asar": true,
+    "npmRebuild": false,
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/",
+      "templates/",
+      "static/",
+      "config/",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build-artifacts/backend/aibid2-backend",
+        "to": "aibid2-backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "artifactName": "${productName}-Setup-${version}-${arch}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "favicon-256.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "favicon-256.ico",
+      "uninstallerIcon": "favicon-256.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "overrides": {
+    "tar": "^8.0.2",
+    "minimatch": "^11.0.8",
+    "uuid": "^11.1.1"
+  }
+}

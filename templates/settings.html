@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} - 设置中心</title>
+    <link rel="stylesheet" href="/static/css/theme-root.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="/static/js/purify.min.js"></script>
+    <script src="/static/js/safe-html.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="title-container">
+                    <h1>{{ app_name }}</h1>
+                    <p class="subtitle">本地客户端里的设置中心，用于配置模型、查看 Agent 接入说明，并管理真实工作台的参数。</p>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="/">首页</a></li>
+                        <li><a href="/projects">项目列表</a></li>
+                        <li class="active"><a href="/settings">设置中心</a></li>
+                        <li><a href="https://github.com/ImGoodBai" target="_blank">联系我</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main>
+            <h2>设置中心</h2>
+            
+            <div class="settings-container">
+                <div class="settings-sidebar">
+                    <ul class="settings-menu">
+                        <li class="active" data-tab="ai-settings">AI参数</li>
+                        <li data-tab="agent-settings">Agent接入说明</li>
+                        <li data-tab="prompt-settings">提示词参数</li>
+                        <li data-tab="template-settings">大纲模板</li>
+                    </ul>
+                </div>
+                
+                <div class="settings-content">
+                    <!-- AI参数设置 -->
+                    <div class="settings-tab active" id="ai-settings">
+                        <h3>AI参数设置</h3>
+
+                        <!-- API密钥推荐平台提示框 -->
+                        <div class="api-tips-box">
+                            <div class="tips-icon">💡</div>
+                            <div class="tips-content">
+                                <p>可使用兼容 OpenAI 格式接口的模型服务，自动生成能力取决于当前模型配置、上下文容量和引擎状态。</p>
+                                <p class="tips-flow">操作流程：注册 → 登录 → 充值 → 添加令牌 → 复制令牌密钥 → 粘贴到下方密钥输入框 → 测试成功后保存</p>
+                            </div>
+                            <a href="https://platform.openai.com/" target="_blank" rel="noopener noreferrer" class="tips-button">模型服务商示例</a>
+                        </div>
+
+                        <form id="ai-settings-form">
+                            <div class="form-group">
+                                <label for="ai-provider">提供商：</label>
+                                <select id="ai-provider" name="provider">
+                                    <option value="openai">OpenAI格式接口</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="api-key">API密钥：</label>
+                                <div class="input-with-button">
+                                    <input type="password" id="api-key" name="api_key"><label><input type="checkbox" id="clear-api-key"> 清除已保存密钥</label>
+                                    <button type="button" id="toggle-api-key" class="btn btn-sm btn-outline-secondary">显示</button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="api-base">API基础URL：</label>
+                                <input type="text" id="api-base" name="api_base">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ai-model">模型：</label>
+                                <input type="text" id="ai-model" name="model">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="temperature">温度：</label>
+                                <input type="number" id="temperature" name="temperature" min="0" max="2" step="0.1">
+                            </div>
+                            
+                            <div class="form-group" style="display:none">
+                                <label for="max-tokens">最大Token数：</label>
+                                <input type="number" id="max-tokens" name="max_tokens" min="100" max="32000">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="connect-timeout-seconds">连接超时（秒）：</label>
+                                <input type="number" id="connect-timeout-seconds" name="connect_timeout_seconds" min="1" max="120">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="request-timeout-seconds">单次读取超时（秒）：</label>
+                                <input type="number" id="request-timeout-seconds" name="request_timeout_seconds" min="10" max="1800">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="outline-timeout-seconds">大纲生成超时（秒）：</label>
+                                <input type="number" id="outline-timeout-seconds" name="outline_timeout_seconds" min="10" max="1800">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="request-max-attempts">最大重试次数：</label>
+                                <input type="number" id="request-max-attempts" name="request_max_attempts" min="1" max="5">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="retry-backoff-seconds">重试退避秒数：</label>
+                                <input type="number" id="retry-backoff-seconds" name="retry_backoff_seconds" min="0" max="60" step="1">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" id="test-api" class="btn btn-secondary">测试API连接</button>
+                                <button type="submit" class="btn-primary">保存设置</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-tab" id="agent-settings">
+                        <h3>Agent接入说明</h3>
+                        <p style="margin: 8px 0 20px; color: #5f6b66; line-height: 1.7;">
+                            这里保留给人看的接入说明，只强调 <strong>Agent Token</strong>、<strong>Base URL</strong> 和
+                            <strong>SKILL.md URL</strong>。更细的机器联调信息继续在 SKILL.md 和 API 响应里读取。
+                        </p>
+                        <div class="form-group">
+                            <label for="agent-token">Agent Token：</label>
+                            <div class="input-with-button">
+                                <input type="text" id="agent-token" readonly>
+                                <button type="button" id="copy-agent-token" class="btn btn-sm btn-outline-secondary">复制Token</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="agent-access-package">复制给接入方的说明：</label>
+                            <textarea id="agent-access-package" rows="8" readonly></textarea>
+                            <p style="margin-top: 8px; color: #7a7a7a; line-height: 1.6;">
+                                这段文案适合直接转发给人；更细的字段契约和当前能力说明继续看 SKILL.md、OpenAPI 和 capabilities。
+                            </p>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="reset-agent-token" class="btn btn-secondary">重置Token</button>
+                            <button type="button" id="copy-agent-access-package" class="btn-primary">复制说明</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 提示词参数设置 -->
+                    <div class="settings-tab" id="prompt-settings">
+                        <h3>提示词参数设置</h3>
+                        <form id="prompt-settings-form">
+                            <div class="form-group">
+                                <label for="extract-specs-prompt">提取技术指标提示词：</label>
+                                <textarea id="extract-specs-prompt" name="extract_specs" rows="6"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="generate-outline-prompt">生成大纲提示词：</label>
+                                <textarea id="generate-outline-prompt" name="generate_outline" rows="6"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="generate-section-prompt">生成章节提示词：</label>
+                                <textarea id="generate-section-prompt" name="generate_section" rows="6"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn-primary">保存更改</button>
+                        </form>
+                    </div>
+                    
+                    <!-- 大纲模板设置 -->
+                    <div class="settings-tab" id="template-settings">
+                        <h3>大纲模板设置</h3>
+                        <div id="templates-container">
+                            <!-- 模板将通过JavaScript动态加载 -->
+                        </div>
+                        
+                        <div class="template-actions">
+                            <button id="add-template" class="btn-secondary" style=" display: none; ">添加模板</button>
+                            <button id="save-templates" class="btn-primary">保存更改</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <footer>
+        <p>&copy; {{ app_name }} | {{ app_author }} 出品 | 主页：<a href="{{ app_website }}">{{ app_website }}</a> | V{{ app_version }} {{ app_date }}</p>
+    </footer>
+
+    <!-- 引入Modal模态框库 -->
+    <script src="/static/js/modal.js"></script>
+    <!-- 引入统一API请求封装 -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/settings.js?v=1.1.0-rc.1"></script>
+</body>
+</html>

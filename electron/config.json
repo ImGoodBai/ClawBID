@@ -1,0 +1,58 @@
+{
+  "environments": {
+    "DEV": {
+      "host": "http://localhost:8000",
+      "basePath": "/"
+    },
+    "TEST": {
+      "host": "http://localhost:8000",
+      "basePath": "/"
+    },
+    "PROD": {
+      "host": "http://localhost:8000",
+      "basePath": "/"
+    }
+  },
+  "updateCheckInterval": 86400000,
+  "window": {
+    "width": 1200,
+    "height": 900,
+    "minWidth": 1000,
+    "minHeight": 700
+  },
+  "splash": {
+    "enabled": true,
+    "title": "clawBID",
+    "subtitle": "智能标书文档生成工具",
+    "loadingText": "正在启动应用..."
+  },
+  "errorPage": {
+    "title": "连接失败",
+    "message": "正在尝试重新连接，请稍后...",
+    "showLoading": true,
+    "autoRetry": true,
+    "retryInterval": 10000,
+    "maxRetries": 3
+  },
+  "logging": {
+    "enabled": true,
+    "level": "INFO",
+    "fileLogging": true,
+    "maxLogSize": 10485760,
+    "maxLogFiles": 5,
+    "logDirectory": "logs",
+    "separateErrorLog": true,
+    "levels": {
+      "DEBUG": 0,
+      "INFO": 1,
+      "WARN": 2,
+      "ERROR": 3
+    },
+    "modules": {
+      "electron": "INFO",
+      "python": "INFO",
+      "service": "INFO",
+      "update": "INFO"
+    }
+  }
+}

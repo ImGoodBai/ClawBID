@@ -1,0 +1,100 @@
+# Python编译文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 虚拟环境
+venv/
+env/
+ENV/
+.venv/
+
+# 日志文件
+*.log
+app.log
+run.log
+
+# 本地配置文件
+.env
+.env.local
+
+# IDE文件
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 数据库文件
+*.sqlite3
+*.db
+!aibid_demo.db
+aibid.db
+aibid2.db
+
+# 测试文件
+test_*.docx
+test_output*.docx
+test*.html
+test*.txt
+nul
+tmp/*.docx
+tmp/*.png
+
+# 工具配置
+.claude/
+
+# 临时目录
+files/
+artifacts/
+flask_session/
+
+# 构建产物
+dist/
+build/
+build-artifacts/
+uploads/
+*.spec
+!aibid2-backend.spec
+
+# Node.js
+node_modules/
+package-lock.json
+!electron/package-lock.json
+
+# Electron 构建产物
+electron/dist/
+electron/out/
+
+# 测试报告
+tests/test_reports/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# 大文件 (GitHub 限制 100MB)
+*.exe
+!ungoogled-chromium_138.0.7204.183-1.1_windows_x64/chrome.exe
+!ungoogled-chromium_138.0.7204.183-1.1_windows_x64/chromedriver.exe
+*.zip
+*.tar.gz
+*.dmg
+*.pkg
+
+# 上传的文件
+uploads/*.pdf
+uploads/*.doc
+uploads/*.docx
+
+# ChromeDriver 临时文件
+chromedriver-win64/
+chromedriver-win64.zip
+ungoogled-chromium_138.0.7204.183-1.1_windows_x64/
+uploads/
+tmp/
+md/
+handle/

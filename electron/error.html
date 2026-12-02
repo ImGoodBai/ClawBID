@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>连接异常 - clawBID</title>
+    <link rel="stylesheet" href="error.css">
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-content">
+            <div class="error-icon">
+                <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="40" r="35" stroke="#dc3545" stroke-width="3" fill="none"/>
+                    <path d="M25 25 L55 55 M55 25 L25 55" stroke="#dc3545" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            
+            <h1 class="error-title" id="errorTitle">连接失败</h1>
+            <p class="error-message" id="errorMessage">服务暂时不可用，正在尝试重新连接...</p>
+            
+            <div class="loading-container" id="loadingContainer">
+                <div class="loading-spinner"></div>
+                <p class="loading-text">重新连接中...</p>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="retryConnection()">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                        <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                    </svg>
+                    重新连接
+                </button>
+                <button class="btn btn-secondary" onclick="showDetails()">查看详情</button>
+            </div>
+            
+            <div class="error-details" id="errorDetails" style="display: none;">
+                <h3>错误详情：</h3>
+                <div class="details-content">
+                    <p><strong>错误类型：</strong> <span id="errorType">网络连接失败</span></p>
+                    <p><strong>建议操作：</strong></p>
+                    <ul id="errorSuggestions">
+                        <li>检查网络连接是否正常</li>
+                        <li>确认后端服务已启动</li>
+                        <li>尝试重新启动应用</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="app-info">
+            <p>clawBID v1.0.11</p>
+        </div>
+    </div>
+    
+    <script>
+        // 检测服务状态并更新错误信息（优化版）
+        async function detectServiceStatus() {
+            if (!window.electronAPI || !window.electronAPI.getServerConfig) {
+                return;
+            }
+
+            try {
+                const config = await window.electronAPI.getServerConfig();
+                const serverUrl = config.serverUrl || 'http://localhost:8000';
+                // 删除了无效的DOM引用: document.getElementById('serverUrl')不存在
+
+                // 尝试检测服务状态
+                const testUrl = serverUrl;  // 直接检测主页
+
+                try {
+                    // 增加超时时间到5秒，给网络更多响应时间
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                    const response = await fetch(testUrl, {
+                        method: 'GET',
+                        signal: controller.signal,
+                        headers: {
+                            'Cache-Control': 'no-cache',
+                            'Pragma': 'no-cache'
+                        }
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (response.ok) {
+                        // 服务已恢复
+                        document.getElementById('errorTitle').textContent = '服务已恢复';
+                        document.getElementById('errorMessage').textContent = '检测到服务已重新可用，即将自动跳转...';
+                        document.getElementById('loadingContainer').style.display = 'block';
+
+                        setTimeout(() => {
+                            window.location.href = serverUrl;
+                        }, 1000);
+                        return true;
+                    }
+                } catch (fetchError) {
+                    // 服务仍不可用，更新错误提示
+                    console.log('服务检测失败:', fetchError.message);
+                    updateErrorSuggestions('service_down');
+                }
+            } catch (err) {
+                console.error('获取配置失败:', err);
+                updateErrorSuggestions('config_error');
+            }
+            return false;
+        }
+
+        // 根据错误类型更新建议
+        function updateErrorSuggestions(errorType) {
+            const suggestions = document.getElementById('errorSuggestions');
+
+            switch(errorType) {
+                case 'service_down':
+                    document.getElementById('errorType').textContent = '后端服务未启动';
+                    suggestions.innerHTML = `
+                        <li>尝试重新启动应用程序</li>
+                        <li>检查端口5556是否被其他程序占用</li>
+                    `;
+                    break;
+                case 'network_error':
+                    document.getElementById('errorType').textContent = '网络连接错误';
+                    suggestions.innerHTML = `
+                        <li>检查本地网络连接</li>
+                        <li>确认防火墙设置</li>
+                        <li>尝试重启网络服务</li>
+                    `;
+                    break;
+                case 'config_error':
+                    document.getElementById('errorType').textContent = '配置错误';
+                    suggestions.innerHTML = `
+                        <li>检查应用配置文件</li>
+                        <li>重新安装应用程序</li>
+                        <li>联系技术支持</li>
+                    `;
+                    break;
+                default:
+                    // 保持默认建议
+                    break;
+            }
+        }
+        
+        async function retryConnection() {
+            const isRecovered = await detectServiceStatus();
+            if (!isRecovered) {
+                // 服务仍不可用，尝试强制跳转
+                if (window.electronAPI && window.electronAPI.getServerConfig) {
+                    try {
+                        const config = await window.electronAPI.getServerConfig();
+                        window.location.href = config.serverUrl;
+                    } catch (err) {
+                        // 降级到重新加载当前页面
+                        window.location.reload();
+                    }
+                } else {
+                    window.location.reload();
+                }
+            }
+        }
+        
+        function showDetails() {
+            const details = document.getElementById('errorDetails');
+            const isVisible = details.style.display !== 'none';
+            details.style.display = isVisible ? 'none' : 'block';
+            event.target.textContent = isVisible ? '查看详情' : '隐藏详情';
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 立即检测一次服务状态
+            const isRecovered = await detectServiceStatus();
+
+            if (!isRecovered) {
+                // 服务仍不可用，启动定期检测（优化版）
+                let retryCount = 0;
+                const maxRetries = 10; // 增加重试次数
+                const retryInterval = 10000; // 10秒间隔，更频繁检测
+
+                const autoRetry = setInterval(async () => {
+                    if (retryCount < maxRetries) {
+                        retryCount++;
+                        console.log(`自动检测第 ${retryCount}/${maxRetries} 次`);
+
+                        const recovered = await detectServiceStatus();
+                        if (recovered) {
+                            clearInterval(autoRetry);
+                            return;
+                        }
+
+                        // 更新提示信息，让用户知道进度
+                        if (retryCount <= 3) {
+                            document.getElementById('errorMessage').textContent = `正在尝试连接服务... (${retryCount}/10)`;
+                        } else if (retryCount <= 6) {
+                            document.getElementById('errorMessage').textContent = `网络连接较慢，持续尝试中... (${retryCount}/10)`;
+                        } else {
+                            document.getElementById('errorMessage').textContent = `连接困难，请检查网络... (${retryCount}/10)`;
+                        }
+                    } else {
+                        clearInterval(autoRetry);
+                        document.getElementById('loadingContainer').style.display = 'none';
+                        document.querySelector('.loading-text').textContent = '自动检测已停止，请手动重新连接';
+
+                        // 最终检测失败，显示具体错误信息
+                        updateErrorSuggestions('service_down');
+                    }
+                }, retryInterval);
+            }
+        });
+    </script>
+</body>
+</html>
