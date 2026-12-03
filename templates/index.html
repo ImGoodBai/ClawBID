@@ -64,6 +64,15 @@
         </header>
 
         <main>
+            <button type="button" class="btn-secondary" id="open-scoring-responses">评分响应表</button>
+            <dialog id="scoring-responses" aria-labelledby="scoring-responses-title">
+                <div class="scoring-dialog-heading">
+                    <h2 id="scoring-responses-title">评分响应表</h2>
+                    <form method="dialog"><button class="btn-secondary">关闭</button></form>
+                </div>
+                <p id="scoring-responses-status" role="status"></p>
+                <div id="scoring-responses-list"></div>
+            </dialog>
             <!-- 第一页：附件上传 -->
             <section id="page-1" class="page active">
                 <h2>招标书附件上传</h2>
@@ -727,7 +736,7 @@
         </footer>
     </div>
 
-    <script src="/static/js/main.js?v=1.1.0-rc.1"></script>
+    <script src="/static/js/main.js?v=scoring-preview"></script>
     <script src="/static/js/export.js"></script>
 </body>
 </html>

@@ -22,7 +22,8 @@ from ai_service import AIService
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 if CURRENT_DIR not in sys.path:
     sys.path.insert(0, CURRENT_DIR)
-from agent_api import ensure_agent_v1_schema, router as agent_v1_router
+from agent_api import _extract_document_text, ensure_agent_v1_schema, get_scoring_responses, put_scoring_response
+from agent_api import router as agent_v1_router
 import document_processor
 from config import config, get_resource_path, get_upload_folder, get_task_settings, ensure_agent_token
 from utils.response import ApiResponse
@@ -40,6 +41,8 @@ ensure_agent_v1_schema()
 
 # 创建应用
 app = FastAPI(title="标书文档生成器API", description="基于AI大模型的标书文档生成系统")
+app.add_api_route("/projects/{project_id}/scoring-responses", get_scoring_responses, methods=["GET"])
+app.add_api_route("/projects/{project_id}/scoring-responses/{item_id}", put_scoring_response, methods=["PUT"])
 
 # Local UI is same-origin; Agent clients use bearer authentication, not CORS.
 from local_security import LocalOnlyMiddleware
@@ -185,18 +188,9 @@ def _extract_project_specifications(project_id, status_callback=None):
         if not documents:
             raise ValueError("No project document found")
 
-        document = documents[0]
-        document_content = document.get("content", "")
-        if not document_content:
-            file_path = document.get("file_path", "")
-            if file_path and os.path.exists(file_path):
-                if callable(status_callback):
-                    status_callback("正在读取招标文件内容")
-                document_content = document_processor.extract_text(file_path)
-                database.update_document_content(document["id"], document_content)
-
-        if not document_content:
-            raise ValueError("Document content is empty")
+        if callable(status_callback):
+            status_callback("正在读取招标文件内容")
+        document_content, _ = _extract_document_text(project_id, documents[0])
 
         if callable(status_callback):
             status_callback("正在调用大模型提取技术指标和评分标准")
@@ -343,7 +337,7 @@ def generate_section_task(task_id, project_id, section_id, options):
         # 递归查找章节
         def find_section(items, target_id):
             for item in items:
-                if item.get("id") == target_id:
+                if (item.get("id") or item.get("section_id")) == target_id:
                     return item
                 children = item.get("children", [])
                 if children:
@@ -564,7 +558,7 @@ def generate_document_task(task_id, project_id, options):
         # 递归获取所有章节
         def collect_sections(items, sections):
             for item in items:
-                section_id = item.get("id")
+                section_id = item.get("id") or item.get("section_id")
                 title = item.get("title")
                 children = item.get("children", [])
                 has_children = len(children) > 0
@@ -715,7 +709,7 @@ def generate_document_task(task_id, project_id, options):
         def merge_outline_content(items, level=1):
             nonlocal full_content, total_word_count
             for item in items:
-                section_id = item.get("id")
+                section_id = item.get("id") or item.get("section_id")
                 title = item.get("title")
                 children = item.get("children", [])
                 
@@ -763,6 +757,25 @@ def generate_document_task(task_id, project_id, options):
         database.update_task(task_id, "failed", 0, str(e))
 
 
+def _compiled_outline_headings(project_id):
+    outline = database.get_outline(project_id)
+    if not outline:
+        return {}
+    headings = {}
+    content = json.loads(outline["content"])
+
+    def collect(nodes, depth):
+        for node in nodes:
+            code = node.get("section_code") or node.get("display_id") or ""
+            title = node.get("title") or ""
+            if code and title:
+                headings[min(depth, 6), f"{code} {title}"] = title
+            collect(node.get("children") or [], depth + 1)
+
+    collect(content.get("outline", []) if isinstance(content, dict) else content, 1)
+    return headings
+
+
 def export_word_task(task_id, project_id, format_config):
     """后台生成 Word 文件，避免图表渲染阻塞导出请求。"""
     output_path = None
@@ -778,7 +791,8 @@ def export_word_task(task_id, project_id, format_config):
         database.update_task(task_id, progress=10)
 
         success = document_processor.markdown_to_word_formatted(
-            document["content"], output_path, format_config or {}
+            document["content"], output_path, format_config or {},
+            outline_headings=_compiled_outline_headings(project_id),
         )
         if not success or not os.path.isfile(output_path):
             raise RuntimeError("转换Word文档失败")
@@ -845,7 +859,10 @@ async def get_project(project_id: int):
 
         # 构建响应
         response = dict(project)
-        response["documents"] = documents
+        response["documents"] = [
+            {key: value for key, value in document.items() if key != "docx_blocks"}
+            for document in documents
+        ]
         response["specifications"] = specifications
         response["outline"] = outline
 
@@ -1827,10 +1844,6 @@ async def update_section_api(project_id: int, section_id: str, section_data: Sec
     可更新标题、撰写要求、内容等字段
     """
     try:
-        # 验证section_id格式（UUID应为8位字母数字）
-        if len(section_id) != UUID_LENGTH or not section_id.isalnum():
-            return ApiResponse.bad_request(msg="无效的章节ID格式")
-
         # 检查章节是否存在
         section = database.get_section(project_id, section_id)
         if not section:
@@ -1866,6 +1879,7 @@ async def update_section_api(project_id: int, section_id: str, section_data: Sec
         
         # 同步到outline表
         database.sync_sections_to_outline(project_id)
+        database.refresh_final_document_from_sections(project_id)
 
         return ApiResponse.success(msg="章节更新成功")
 
@@ -1881,10 +1895,6 @@ async def delete_section_api(project_id: int, section_id: str):
     递归删除该节点及其所有子节点
     """
     try:
-        # 验证section_id格式
-        if len(section_id) != UUID_LENGTH or not section_id.isalnum():
-            return ApiResponse.bad_request(msg="无效的章节ID格式")
-
         # 检查章节是否存在
         section = database.get_section(project_id, section_id)
         if not section:
@@ -1923,6 +1933,7 @@ async def delete_section_api(project_id: int, section_id: str):
 
             # 同步到outline表（在事务外，避免数据库连接冲突）
             database.sync_sections_to_outline(project_id)
+            database.refresh_final_document_from_sections(project_id)
 
         except Exception as e:
             # 发生错误时返回错误响应
@@ -1991,6 +2002,9 @@ async def update_section_content(project_id: int, section_id: str, data: Dict[st
             sort_path=section.get("sort_path")
         )
 
+        # Existing exports read the compiled snapshot. Keep it aligned after a
+        # GUI edit without calling the generation engine or changing Agent revisions.
+        database.refresh_final_document_from_sections(project_id)
         return ApiResponse.success(data={"word_count": word_count}, msg="内容已更新")
 
     except Exception as e:

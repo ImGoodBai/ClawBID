@@ -33,6 +33,74 @@ body {
     background-color: var(--bg-color);
 }
 
+#open-scoring-responses {
+    margin: 12px 0;
+}
+
+#scoring-responses {
+    box-sizing: border-box;
+    width: min(760px, calc(100% - 24px));
+    max-height: 85vh;
+    margin: auto;
+    padding: 20px;
+    overflow: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-color);
+    background: var(--header-bg);
+}
+
+#scoring-responses::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.scoring-dialog-heading {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.scoring-response {
+    padding: 12px 0;
+    border-top: 1px solid var(--border-color);
+}
+
+.scoring-response details {
+    margin-bottom: 10px;
+}
+
+.scoring-response summary {
+    cursor: pointer;
+}
+
+.scoring-response dl {
+    margin: 6px 0 0 16px;
+    overflow-wrap: anywhere;
+}
+
+.scoring-response dt {
+    font-weight: 600;
+}
+
+.scoring-response dd {
+    margin-bottom: 6px;
+    white-space: pre-wrap;
+}
+
+.scoring-response select,
+.scoring-response button,
+.scoring-response span {
+    max-width: 100%;
+    margin: 0 8px 6px 0;
+}
+
+.scoring-response textarea {
+    display: block;
+    width: 100%;
+    margin: 4px 0 8px;
+}
+
 .container {
     
     max-width: 1600px;

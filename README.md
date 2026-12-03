@@ -30,7 +30,7 @@
 推荐 Python 3.12，macOS / Linux：
 
 ```bash
-git clone https://github.com/ImGoodBai/ClawBID.git
+git clone --branch workspace/scoring-preview https://github.com/ImGoodBai/ClawBID.git
 cd ClawBID
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -39,6 +39,10 @@ python app.py
 ```
 
 打开 http://127.0.0.1:8000 ，先点“模拟项目”体验界面，再在设置中配置模型。运行 `python examples/generate_sample.py` 可生成合成招标 DOCX 用于练习。[完整指南](docs/public/quickstart.md) 包含 Windows 激活方式；[开发构建](docs/public/development.md) 介绍桌面源码运行。
+
+## 体验 DOCX 评分响应
+
+在普通项目上传[园区维护招标样例](examples/park-maintenance-tender.docx?raw=true)，打开「评分响应表」查看 20／15／15 分和对应的原表行。打开该表可直接读取上传的 DOCX，无需调用模型。项目中已有大纲时，可为评分项选择响应章节，标记「待确认」「已覆盖」或「缺证据」。用图形界面改稿后可导出格式化 Word。 [重现步骤与导出记录](docs/public/scoring-preview.md)
 
 ## 发布范围与使用边界
 

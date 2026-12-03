@@ -1,12 +1,14 @@
 import json
 import os
+import re
 import uuid
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
 
 from fastapi import APIRouter, BackgroundTasks, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
+from zipfile import BadZipFile
 
 import database
 import document_processor
@@ -32,6 +34,14 @@ class V1SpecificationsPut(BaseModel):
     scoring: str
     source_type: str = "agent"
     source_meta: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ScoringResponsePut(BaseModel):
+    document_id: int
+    section_id: Optional[str] = None
+    status: Literal["pending", "covered", "missing_evidence"] = "pending"
+    evidence: str = Field(default="", max_length=4000)
+    revision: int = Field(ge=0)
 
 
 class V1OutlinePut(BaseModel):
@@ -210,11 +220,14 @@ def _document_parse_support(file_type: str) -> Dict[str, Any]:
 
 def _extract_document_text(project_id: int, document: Dict[str, Any]) -> Tuple[str, bool]:
     existing_content = document.get("content") or ""
-    if existing_content.strip():
+    has_docx = document["file_type"].lower() == "docx"
+    if existing_content.strip() and (not has_docx or document.get("docx_blocks")):
         return existing_content, False
 
     file_path = document.get("file_path") or ""
     if not file_path or not os.path.exists(file_path):
+        if existing_content.strip():
+            return existing_content, False
         raise HTTPException(status_code=404, detail="源文档文件不存在")
 
     file_type = document.get("file_type") or document_processor.get_file_extension(file_path)
@@ -231,10 +244,21 @@ def _extract_document_text(project_id: int, document: Dict[str, Any]) -> Tuple[s
             },
         )
 
-    text = document_processor.extract_text(file_path)
+    blocks = None
+    if has_docx:
+        try:
+            blocks = document_processor.read_docx_blocks(file_path)
+        except (OSError, ValueError, KeyError, BadZipFile):
+            raise HTTPException(status_code=422, detail="无法读取 DOCX，请检查文件格式。")
+        text = document_processor.docx_blocks_text(blocks)
+    else:
+        text = document_processor.extract_text(file_path)
     if not text or not text.strip():
         raise HTTPException(status_code=422, detail={"code": "document_text_empty", "message": "文件无可提取文本，请检查文件或先执行OCR"})
-    database.update_document_content(document["id"], text)
+    database.update_document_content(document["id"], text, docx_blocks=blocks)
+    document["content"] = text
+    if blocks is not None:
+        document["docx_blocks"] = json.dumps(blocks, ensure_ascii=False)
     return text, True
 
 
@@ -1215,6 +1239,110 @@ async def get_source_document_text(project_id: int):
 @router.post("/projects/{project_id}/source-document:parse")
 async def parse_source_document(project_id: int):
     return _source_document_text_response(project_id)
+
+
+def _source_scoring_items(document):
+    items = {}
+    blocks = json.loads(document.get("docx_blocks") or "[]")
+    tables = (block["rows"] for block in blocks if block["type"] == "table")
+    for table_number, rows in enumerate(tables, 1):
+        columns = None
+        for row_number, row in enumerate(rows, 1):
+            headers = [re.sub(r"\s+", "", value).strip("：:") for value in row]
+            name_column = next((i for i, value in enumerate(headers) if value in {
+                "评分项", "评分项目", "评审项目", "评审因素", "评分因素", "评审内容", "评分内容", "评分要素",
+            }), None)
+            score_column = next((i for i, value in enumerate(headers) if value in {
+                "分值", "满分", "评分分值", "最高分", "标准分", "分值（分）", "分值(分)",
+            }), None)
+            if name_column is not None and score_column is not None:
+                columns = name_column, score_column, row
+                continue
+            if columns is None:
+                continue
+            name_column, score_column, header = columns
+            if len(row) <= max(name_column, score_column):
+                continue
+            title, score = row[name_column].strip(), row[score_column].strip()
+            if not title or not re.search(r"\d", score):
+                continue
+            item_id = f"t{table_number}-r{row_number}"
+            items[item_id] = {
+                "item_id": item_id,
+                "title": title,
+                "score": score,
+                "source": {"table": table_number, "row": row_number, "headers": header, "cells": row},
+            }
+    return items
+
+
+def _scoring_document(project_id):
+    _project_or_404(project_id)
+    documents = database.get_project_documents(project_id)
+    if not documents or documents[0]["file_type"].lower() != "docx":
+        return None, {}
+    document = documents[0]
+    _extract_document_text(project_id, document)
+    return document, _source_scoring_items(document)
+
+
+@router.get("/projects/{project_id}/scoring-responses")
+def get_scoring_responses(project_id: int):
+    document, items = _scoring_document(project_id)
+    if document is None:
+        return {"document_id": None, "filename": None, "items": [], "sections": []}
+    with database.get_db_connection() as conn:
+        saved = {
+            row["item_id"]: dict(row)
+            for row in conn.execute("SELECT * FROM scoring_responses WHERE document_id = ?", (document["id"],))
+        }
+    sections = [
+        {"section_id": section["section_id"], "title": section["title"], "code": section.get("display_id")}
+        for section in database.get_sections(project_id)
+    ]
+    section_ids = {section["section_id"] for section in sections}
+    for item_id, item in items.items():
+        fields = saved.get(item_id, {"section_id": None, "status": "pending", "evidence": "", "revision": 0})
+        item.update({key: fields[key] for key in ("section_id", "status", "evidence", "revision")})
+        item["section_missing"] = bool(item["section_id"] and item["section_id"] not in section_ids)
+    return {"document_id": document["id"], "filename": document["filename"], "items": list(items.values()), "sections": sections}
+
+
+@router.put("/projects/{project_id}/scoring-responses/{item_id}")
+def put_scoring_response(project_id: int, item_id: str, payload: ScoringResponsePut):
+    document, items = _scoring_document(project_id)
+    if document is None or document["id"] != payload.document_id:
+        raise HTTPException(409, "源文件已更换，请重新打开评分响应表。")
+    if item_id not in items:
+        raise HTTPException(404, "评分项不存在。")
+    if payload.status == "covered" and not payload.section_id:
+        raise HTTPException(422, "标记已覆盖前，请关联一个响应章节。")
+    with database.get_db_connection() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        latest = conn.execute("SELECT MAX(id) FROM documents WHERE project_id = ?", (project_id,)).fetchone()[0]
+        project = conn.execute("SELECT id FROM projects WHERE id = ?", (project_id,)).fetchone()
+        if project is None or latest != payload.document_id:
+            raise HTTPException(409, "源文件已更换，请重新打开评分响应表。")
+        if payload.section_id and not conn.execute(
+            "SELECT 1 FROM sections WHERE project_id = ? AND section_id = ?", (project_id, payload.section_id)
+        ).fetchone():
+            raise HTTPException(422, "关联章节不存在，请重新选择。")
+        saved = conn.execute(
+            "SELECT revision FROM scoring_responses WHERE document_id = ? AND item_id = ?",
+            (payload.document_id, item_id),
+        ).fetchone()
+        if payload.revision != (saved["revision"] if saved else 0):
+            raise HTTPException(409, "评分项已更新，请重新打开评分响应表。")
+        revision = payload.revision + 1
+        conn.execute(
+            """INSERT INTO scoring_responses (document_id, item_id, section_id, status, evidence, revision)
+               VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT(document_id, item_id) DO UPDATE SET section_id=excluded.section_id,
+                   status=excluded.status, evidence=excluded.evidence, revision=excluded.revision""",
+            (payload.document_id, item_id, payload.section_id, payload.status, payload.evidence, revision),
+        )
+        conn.commit()
+    return {**items[item_id], **payload.model_dump(), "revision": revision, "section_missing": False}
 
 
 @router.post("/projects/{project_id}/extract-specs")

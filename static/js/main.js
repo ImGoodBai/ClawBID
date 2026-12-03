@@ -21,6 +21,7 @@ let projectDataStatus = {
 
 // 页面加载完成后执行
 document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('open-scoring-responses').addEventListener('click', openScoringResponses);
     // 初始化页面
     initPages();
     
@@ -37,6 +38,116 @@ document.addEventListener('DOMContentLoaded', function() {
         createNewProject();
     }
 });
+
+function scoringElement(tag, text) {
+    const element = document.createElement(tag);
+    if (text !== undefined) element.textContent = text;
+    return element;
+}
+
+async function openScoringResponses() {
+    if (!currentProjectId) return;
+    const dialog = document.getElementById('scoring-responses');
+    const list = document.getElementById('scoring-responses-list');
+    const status = document.getElementById('scoring-responses-status');
+    list.replaceChildren();
+    status.textContent = '正在读取招标文件…';
+    if (!dialog.open) dialog.showModal();
+    const url = `/api/projects/${currentProjectId}/scoring-responses`;
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail?.message || data.detail || '读取失败。');
+        status.textContent = data.items.length
+            ? `${data.filename} · ${data.items.length} 项`
+            : '当前文件没有识别到带评分项和分值表头的 DOCX 表格。';
+        list.replaceChildren(...data.items.map(item => scoringResponseForm(url, data, item)));
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+function scoringResponseForm(url, data, item) {
+    const form = scoringElement('form');
+    form.className = 'scoring-response';
+    const source = scoringElement('details');
+    source.append(scoringElement('summary', `原文 · 表 ${item.source.table} 第 ${item.source.row} 行`));
+    const row = scoringElement('dl');
+    item.source.cells.forEach((cell, index) => {
+        if (!cell) return;
+        row.append(
+            scoringElement('dt', item.source.headers[index] || `第 ${index + 1} 列`),
+            scoringElement('dd', cell)
+        );
+    });
+    source.append(row);
+
+    const section = scoringElement('select');
+    section.setAttribute('aria-label', '响应章节');
+    section.add(new Option('选择响应章节', ''));
+    data.sections.forEach(entry => section.add(new Option(
+        [entry.code, entry.title].filter(Boolean).join(' '), entry.section_id
+    )));
+    section.value = item.section_missing ? '' : item.section_id || '';
+    const review = scoringElement('select');
+    review.setAttribute('aria-label', '核对状态');
+    review.add(new Option('待确认', 'pending'));
+    review.add(new Option('已覆盖', 'covered'));
+    review.add(new Option('缺证据', 'missing_evidence'));
+    review.value = item.status;
+    const evidence = scoringElement('textarea');
+    evidence.setAttribute('aria-label', '证据或待补材料');
+    evidence.placeholder = '证据或待补材料';
+    evidence.maxLength = 4000;
+    evidence.rows = 2;
+    evidence.value = item.evidence;
+    const save = scoringElement('button', '保存');
+    save.className = 'btn-primary';
+    const jump = scoringElement('button', '打开章节');
+    jump.className = 'btn-secondary';
+    jump.type = 'button';
+    jump.disabled = !section.value;
+    section.addEventListener('change', () => { jump.disabled = !section.value; });
+    jump.addEventListener('click', () => {
+        document.getElementById('scoring-responses').close();
+        goToPage(4);
+        loadSections();
+        loadSectionContent(section.value);
+    });
+
+    const status = scoringElement('span', item.section_missing ? '原关联章节已删除，请重新选择。' : '');
+    status.setAttribute('role', 'status');
+    form.append(
+        scoringElement('h3', `${item.title} · ${item.score}`),
+        source, section, review, evidence, save, jump, status
+    );
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        save.disabled = true;
+        try {
+            const response = await fetch(`${url}/${item.item_id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    document_id: data.document_id,
+                    section_id: section.value || null,
+                    status: review.value,
+                    evidence: evidence.value,
+                    revision: item.revision
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : '保存失败。');
+            item.revision = result.revision;
+            status.textContent = '已保存';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            save.disabled = false;
+        }
+    });
+    return form;
+}
 
 // 从URL中获取项目ID
 function getProjectIdFromUrl() {
@@ -1003,8 +1114,8 @@ function renderSectionTree(outline, containerId = 'section-tree') {
             }
             
             // 获取章节ID（使用UUID）
-            const sectionId = item.id || '';
-            const displayId = item.display_id || item.id || '';  // 显示编号
+            const sectionId = item.id || item.section_id || '';
+            const displayId = item.display_id || item.section_code || item.id || '';  // 显示编号
             const sortPath = item.sort_path || '';  // 排序路径
             const writingGuide = item.writing_guide || '';  // 撰写要求
             
@@ -1551,8 +1662,8 @@ function displayFullContent(sections) {
     // 按章节顺序排序
     sections.sort((a, b) => {
         // 根据章节ID排序（假设格式为"1.1", "1.2"等）
-        const aLevel = a.section_id.split('.').map(Number);
-        const bLevel = b.section_id.split('.').map(Number);
+        const aLevel = (a.section_code || a.display_id || a.section_id).split('.').map(Number);
+        const bLevel = (b.section_code || b.display_id || b.section_id).split('.').map(Number);
         
         // 逐级比较
         for (let i = 0; i < Math.min(aLevel.length, bLevel.length); i++) {
@@ -1567,7 +1678,7 @@ function displayFullContent(sections) {
     let fullContent = '';
     sections.forEach(section => {
         // 根据章节层级添加适当的标题级别
-        const level = section.section_id.split('.').length;
+        const level = (section.section_code || section.display_id || section.section_id).split('.').length;
         const headingLevel = Math.min(level + 1, 6); // h1-h6
         fullContent += `<h${headingLevel}>${section.title}</h${headingLevel}>\n${section.content || ''}\n\n`;
     });

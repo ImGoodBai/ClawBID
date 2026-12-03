@@ -5,6 +5,7 @@ from pathlib import Path
 import PyPDF2
 from docx import Document
 from docx.oxml.ns import qn
+from docx.table import Table
 import json
 import requests
 from config import get_timeout_settings, config, get_resource_path
@@ -57,16 +58,41 @@ def extract_text_from_pdf(file_path):
         print(f"提取PDF文本时出错: {str(e)}")
     return text
 
+def read_docx_blocks(file_path):
+    """Read paragraphs and table grids in their order in the main document."""
+    return list(_read_docx_container(Document(file_path)))
+
+
+def _read_docx_container(container):
+    for block in container.iter_inner_content():
+        if isinstance(block, Table):
+            rows = []
+            for row in block.rows:
+                cells = [''] * row.grid_cols_before
+                for cell in row.cells:
+                    cells.append(docx_blocks_text(_read_docx_container(cell)))
+                cells.extend([''] * row.grid_cols_after)
+                rows.append(cells)
+            yield {"type": "table", "rows": rows}
+        elif block.text.strip():
+            yield {"type": "paragraph", "text": block.text}
+
+
+def docx_blocks_text(blocks):
+    return "\n\n".join(
+        block["text"] if block["type"] == "paragraph" else
+        "\n".join("\t".join(" / ".join(cell.splitlines()) for cell in row) for row in block["rows"])
+        for block in blocks
+    )
+
+
 def extract_text_from_docx(file_path):
-    """从DOCX文件中提取文本"""
-    text = ""
+    """从DOCX正文按顺序提取段落和表格。"""
     try:
-        doc = Document(file_path)
-        for para in doc.paragraphs:
-            text += para.text + ""
+        return docx_blocks_text(read_docx_blocks(file_path))
     except Exception as e:
         print(f"提取DOCX文本时出错: {str(e)}")
-    return text
+        return ""
 
 def extract_text_from_doc(file_path):
     """从DOC文件中提取文本（使用pywin32，仅限Windows系统）"""
@@ -561,7 +587,7 @@ def markdown_to_word(markdown_content, output_path):
             except Exception as e:
                 print(f"清理临时目录失败: {str(e)}")
 
-def markdown_to_word_formatted(markdown_content, output_path, format_config=None):
+def markdown_to_word_formatted(markdown_content, output_path, format_config=None, *, outline_headings=None):
     """
     将Markdown转换为格式化的Word文档
     
@@ -662,6 +688,7 @@ def markdown_to_word_formatted(markdown_content, output_path, format_config=None
         # 获取格式配置
         heading_config = format_config.get('heading', {})
         body_config = format_config.get('body', {})
+        outline_headings = dict(outline_headings or {})
         
         # 初始化标题计数器
         counters = {'h1': 0, 'h2': 0, 'h3': 0, 'h4': 0, 'h5': 0, 'h6': 0}
@@ -680,6 +707,8 @@ def markdown_to_word_formatted(markdown_content, output_path, format_config=None
             if line.startswith('#'):
                 level, title_text = _parse_heading(line)
                 if level > 0:
+                    if heading_config.get('numbering', {}).get('enabled', False):
+                        title_text = outline_headings.pop((level, title_text), title_text)
                     # 更新计数器
                     counters[f'h{level}'] += 1
                     # 重置下级计数器

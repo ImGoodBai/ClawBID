@@ -50,7 +50,10 @@ class LocalSecurityTests(smoke.ApiSmokeTests):
         for _ in range(2):
             response=self.client.post(f'/api/v1/projects/{project}/source-document',files={'file':('same.docx',self._build_docx_bytes(['synthetic']))},headers=self.agent_headers)
             self.assertEqual(response.status_code,201)
-            paths.append(self.database.get_project_documents(project)[-1]['file_path'])
+            document_id = response.json()['document_id']
+            documents = self.database.get_project_documents(project)
+            self.assertEqual(documents[0]['id'], document_id)
+            paths.append(documents[0]['file_path'])
         self.assertNotEqual(*paths)
         self.assertTrue(all(Path(path).resolve().is_relative_to(Path(__import__("agent_api").UPLOAD_FOLDER).resolve()) for path in paths))
 

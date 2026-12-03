@@ -62,8 +62,22 @@ def init_db():
             file_path TEXT NOT NULL,
             file_type TEXT NOT NULL,
             content TEXT,
+            docx_blocks TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE
+        )
+        ''')
+
+        cursor.execute('''
+        CREATE TABLE IF NOT EXISTS scoring_responses (
+            document_id INTEGER NOT NULL,
+            item_id TEXT NOT NULL,
+            section_id TEXT,
+            status TEXT NOT NULL,
+            evidence TEXT NOT NULL,
+            revision INTEGER NOT NULL,
+            PRIMARY KEY (document_id, item_id),
+            FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE
         )
         ''')
         
@@ -148,6 +162,11 @@ def upgrade_db():
     """数据库升级，添加新字段"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
+
+        columns = {column["name"] for column in cursor.execute("PRAGMA table_info(documents)")}
+        if "docx_blocks" not in columns:
+            cursor.execute("ALTER TABLE documents ADD COLUMN docx_blocks TEXT")
+            conn.commit()
 
         # 检查sections表结构，补齐较新的章节排序字段
         cursor.execute("PRAGMA table_info(sections)")
@@ -289,6 +308,10 @@ def delete_project(project_id):
     """删除项目"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM scoring_responses WHERE document_id IN (SELECT id FROM documents WHERE project_id = ?)",
+            (project_id,),
+        )
         cursor.execute("DELETE FROM projects WHERE id = ?", (project_id,))
         conn.commit()
         return True
@@ -305,13 +328,13 @@ def save_document(project_id, filename, file_path, file_type):
         conn.commit()
         return cursor.lastrowid
 
-def update_document_content(document_id, content):
+def update_document_content(document_id, content, *, docx_blocks=None):
     """更新文档内容"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute(
-            "UPDATE documents SET content = ? WHERE id = ?",
-            (content, document_id)
+            "UPDATE documents SET content = ?, docx_blocks = COALESCE(?, docx_blocks) WHERE id = ?",
+            (content, json.dumps(docx_blocks, ensure_ascii=False) if docx_blocks is not None else None, document_id)
         )
         conn.commit()
         return cursor.rowcount > 0
@@ -320,7 +343,7 @@ def get_project_documents(project_id):
     """获取项目的所有文档（按上传时间倒序排列）"""
     with get_db_connection() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM documents WHERE project_id = ? ORDER BY created_at DESC", (project_id,))
+        cursor.execute("SELECT * FROM documents WHERE project_id = ? ORDER BY id DESC", (project_id,))
         return [dict(row) for row in cursor.fetchall()]
 
 # 规格相关操作
@@ -372,15 +395,17 @@ def save_outline(project_id, content, max_level, template):
         cursor = conn.cursor()
         # 检查是否已存在
         cursor.execute(
-            "SELECT id FROM outlines WHERE project_id = ?",
+            "SELECT * FROM outlines WHERE project_id = ?",
             (project_id,)
         )
         existing = cursor.fetchone()
         
         if existing:
             # 更新现有记录
+            changed = any(existing[key] != value for key, value in [('content', content), ('max_level', max_level), ('template', template)])
+            revision_update = ", revision = COALESCE(revision, 0) + 1" if changed and 'revision' in existing.keys() else ""
             cursor.execute(
-                "UPDATE outlines SET content = ?, max_level = ?, template = ?, updated_at = ? WHERE id = ?",
+                f"UPDATE outlines SET content = ?, max_level = ?, template = ?, updated_at = ?{revision_update} WHERE id = ?",
                 (content, max_level, template, datetime.now().isoformat(), existing['id'])
             )
             conn.commit()
@@ -426,7 +451,7 @@ def save_section(project_id, section_id, title, content=None, word_count=0, stat
         cursor = conn.cursor()
         # 检查是否已存在
         cursor.execute(
-            "SELECT id FROM sections WHERE project_id = ? AND section_id = ?",
+            "SELECT * FROM sections WHERE project_id = ? AND section_id = ?",
             (project_id, section_id)
         )
         existing = cursor.fetchone()
@@ -444,6 +469,17 @@ def save_section(project_id, section_id, title, content=None, word_count=0, stat
                 update_fields.append("sort_path = ?")
                 update_values.append(sort_path)
             
+            # GUI writes participate in the existing Agent revision contract.
+            # Legacy databases without that optional column remain supported.
+            changed = any(existing[key] != value for key, value in [
+                ('title', title), ('content', content), ('word_count', word_count),
+                ('status', status), ('writing_guide', writing_guide),
+            ])
+            changed = changed or (display_id is not None and existing['display_id'] != display_id)
+            changed = changed or (sort_path is not None and existing['sort_path'] != sort_path)
+            if changed and 'revision' in existing.keys():
+                update_fields.append("revision = COALESCE(revision, 0) + 1")
+
             update_values.append(existing['id'])
             
             cursor.execute(
@@ -461,6 +497,23 @@ def save_section(project_id, section_id, title, content=None, word_count=0, stat
             conn.commit()
             return cursor.lastrowid
 
+def _section_display_fields(row):
+    """Adapt stable Agent IDs to the legacy GUI's display/sort fields."""
+    section = dict(row)
+    code = section.get('section_code') or ''
+    parts = code.split('.')
+    # Earlier V1 schema backfills used the opaque section ID as section_code.
+    # Only a numeric hierarchy is authoritative for legacy display ordering.
+    if code and all(part.isdigit() for part in parts):
+        section['display_id'] = code
+        section['sort_path'] = '.'.join(part.zfill(3) for part in parts) + '.'
+    elif not section.get('sort_path'):
+        display_parts = (section.get('display_id') or '').split('.')
+        if all(part.isdigit() for part in display_parts):
+            section['sort_path'] = '.'.join(part.zfill(3) for part in display_parts) + '.'
+    return section
+
+
 def get_sections(project_id):
     """获取项目的所有章节"""
     with get_db_connection() as conn:
@@ -469,7 +522,8 @@ def get_sections(project_id):
             "SELECT * FROM sections WHERE project_id = ? ORDER BY sort_path",
             (project_id,)
         )
-        return [dict(row) for row in cursor.fetchall()]
+        sections = [_section_display_fields(row) for row in cursor.fetchall()]
+        return sorted(sections, key=lambda section: section.get('sort_path') or '')
 
 def get_section(project_id, section_id):
     """获取特定章节"""
@@ -481,7 +535,7 @@ def get_section(project_id, section_id):
         )
         section = cursor.fetchone()
         if section:
-            return dict(section)
+            return _section_display_fields(section)
         return None
 
 def sync_sections_to_outline(project_id):
@@ -497,8 +551,7 @@ def sync_sections_to_outline(project_id):
         # 获取所有章节
         sections = get_sections(project_id)
         
-        if not sections:
-            return
+        # Empty projects must clear the persisted outline as well.
         
         # 根据sort_path重建树形结构
         def build_tree(sections_list):
@@ -512,6 +565,8 @@ def sync_sections_to_outline(project_id):
             for section in sorted_sections:
                 node = {
                     'id': section['section_id'],
+                    'section_id': section['section_id'],
+                    'section_code': section.get('display_id') or section.get('section_code') or '',
                     'display_id': section.get('display_id', ''),
                     'sort_path': section.get('sort_path', ''),
                     'title': section['title'],
@@ -535,6 +590,13 @@ def sync_sections_to_outline(project_id):
             
             return tree
         
+        # Keep Agent display codes aligned with legacy GUI mutations.
+        if any(column['name'] == 'section_code' for column in conn.execute("PRAGMA table_info(sections)")):
+            for section in sections:
+                conn.execute("UPDATE sections SET section_code = ? WHERE project_id = ? AND section_id = ?",
+                             (section.get('display_id') or section.get('section_code') or section['section_id'], project_id, section['section_id']))
+            conn.commit()
+
         # 构建树形结构
         outline_tree = build_tree(sections)
         
@@ -549,6 +611,43 @@ def sync_sections_to_outline(project_id):
                 max_level=outline.get('max_level', 3),
                 template=outline.get('template', '标准投标书模板')
             )
+
+def refresh_final_document_from_sections(project_id):
+    """Refresh an existing delivery snapshot after a GUI chapter edit."""
+    import json
+    snapshot = get_final_document(project_id)
+    if not snapshot:
+        return
+    outline = get_outline(project_id)
+    if not outline:
+        return
+    content = json.loads(outline['content'])
+    items = content.get('outline', []) if isinstance(content, dict) else content
+    sections = {section['section_id']: section for section in get_sections(project_id)}
+    parts = []
+    word_count = 0
+
+    def append_nodes(nodes, depth=1):
+        nonlocal word_count
+        for node in nodes:
+            section = sections.get(node.get('id') or node.get('section_id'))
+            code = node.get('section_code') or node.get('display_id') or (section or {}).get('display_id') or ''
+            title = node.get('title') or (section or {}).get('title') or ''
+            numbered_title = f"{code} {title}".strip()
+            parts.append(f"{'#' * min(depth, 6)} {numbered_title}\n")
+            if section and (section.get('content') or '').strip():
+                parts.append(section['content'] + '\n')
+                word_count += section.get('word_count') or 0
+            append_nodes(node.get('children') or [], depth + 1)
+
+    append_nodes(items)
+    with get_db_connection() as conn:
+        conn.execute(
+            "UPDATE documents_final SET content = ?, word_count = ?, updated_at = ? WHERE id = ? AND project_id = ?",
+            ('\n'.join(parts), word_count, datetime.now().isoformat(), snapshot['id'], project_id),
+        )
+        conn.commit()
+
 
 # 最终文档相关操作
 def save_final_document(project_id, content, word_count=0):
