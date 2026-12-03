@@ -1,10 +1,10 @@
 # ClawBID — a shared bid-writing workspace for humans and AI agents
 
-[Watch the 42-second demo](docs/assets/readme/workspace-handoff.mp4?raw=true) · [Download the Word file from the demo](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true) · [Run the local example](#run-locally) · [简体中文](README.md)
+[Watch the 13-second demo](docs/assets/readme/scoring-to-word.mp4?raw=true) · [Download the Word file from the demo](docs/assets/readme/park-maintenance-reviewed.docx?raw=true) · [Run the local example](#run-locally) · [简体中文](README.md)
 
 ClawBID is an open-source AI bid / tender / proposal document workspace. It connects tender text, technical requirements and scoring criteria, editable outlines, section writing, and Word delivery in one project. People use the GUI; external agents read and write the same project through a versioned API.
 
-> This page introduces the ClawBID Workspace preview. The default branch contains the early GoodAI code. An earlier ClawBID source snapshot is available [here](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb).
+The demo uses the Workspace scoring preview. The default branch carries the project homepage and early GoodAI code. [Source used for the demo](https://github.com/ImGoodBai/ClawBID/tree/3be41e54d5c4689fb7b6b9724192c274d9589e50)
 
 ![A review note saved in the ClawBID workspace appears below the editable table in the exported Word file](docs/assets/readme/workspace-word-hero.png)
 
@@ -20,7 +20,7 @@ The workspace and Word file show the same synthetic maintenance project and the 
 
 | Stage | What happens |
 |---|---|
-| Source and requirements | Extract text from text-based PDF / DOCX, then review technical requirements and scoring criteria |
+| Source and requirements | Read text from text-based PDF and preserve paragraphs and tables in DOCX. Review scoring rows, link them to chapters, and record missing evidence |
 | Outline | Add, edit and remove multilevel outline nodes and writing guides |
 | Writing | Generate per section or across the outline, inspect tasks, revise content and reopen saved projects |
 | Customization | Configure extraction / outline / section prompts and outline templates |
@@ -43,24 +43,23 @@ Use the [Agent guide](docs/public/agent-guide.md), [Skill](skills/aibid-project-
 
 ## A verified handoff
 
-[Watch the 42-second Workspace demo](docs/assets/readme/workspace-handoff.mp4?raw=true) · [Download the Word file exported in the recording](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true).
-
-In an isolated test without an application model key or cloud call, a script wrote synthetic sections over HTTP; a real browser opened a section, saved a human-review note, and downloaded Word directly. API readback included the note and revision advanced from 1 to 2; extracted DOCX text retained it. This is a test-driven HTTP protocol demonstration, **not** validation of a specific agent client.
-
-[Human-reviewed Word](docs/assets/readme/workspace-human-reviewed.docx?raw=true) · [Sanitized results](docs/assets/readme/workspace-handoff-evidence.json) · [API-to-GUI](docs/assets/readme/workspace-agent-to-gui.png) · [Human-review GUI](docs/assets/readme/workspace-gui-human-review.png) · [GUI export](docs/assets/readme/workspace-gui-word-export.png).
+ClawBID preserved the three scoring rows from a synthetic equipment maintenance tender. A script wrote the outline and drafts through Workspace with the application model engine disabled. In the browser, we linked scoring items to chapters, flagged missing evidence and added a review note. The downloaded Word file contained the note, numbered headings and an editable table. [Video](docs/assets/readme/scoring-to-word.mp4?raw=true) · [Source tender DOCX](https://raw.githubusercontent.com/ImGoodBai/ClawBID/3be41e54d5c4689fb7b6b9724192c274d9589e50/examples/park-maintenance-tender.docx) · [Exported Word](docs/assets/readme/park-maintenance-reviewed.docx?raw=true) · [Run evidence](docs/assets/readme/scoring-demo-result.json) · [Earlier 42-second demo](docs/assets/readme/workspace-handoff.mp4?raw=true)
 
 ## Run locally
 
-The [earlier public source preview](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb) runs on Python 3.12. From that source directory:
+The Workspace scoring preview uses Python 3.12.
 
 ```bash
+git clone --branch workspace/scoring-preview https://github.com/ImGoodBai/ClawBID.git
+cd ClawBID
+git checkout 3be41e54d5c4689fb7b6b9724192c274d9589e50
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:8000 and try a mock project before configuring a model.
+Open http://127.0.0.1:8000 and try a mock project, or upload `examples/park-maintenance-tender.docx` to a new project and open the scoring response table. Both work with the application model engine disabled.
 
 ## Compatibility, costs and limits
 

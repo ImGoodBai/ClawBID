@@ -1,0 +1,81 @@
+{
+  "modelEngine": false,
+  "scoreResponses": [
+    {
+      "item_id": "t1-r2",
+      "title": "故障响应",
+      "score": "20 分",
+      "source": {
+        "table": 1,
+        "row": 2,
+        "headers": [
+          "评分项",
+          "要求",
+          "分值"
+        ],
+        "cells": [
+          "故障响应",
+          "关键故障接报后 2 小时内响应，并记录受理与处置时间。",
+          "20 分"
+        ]
+      },
+      "section_id": "sec_dab11ad9547d",
+      "status": "covered",
+      "evidence": "",
+      "revision": 1,
+      "section_missing": false
+    },
+    {
+      "item_id": "t1-r3",
+      "title": "常规巡检",
+      "score": "15 分",
+      "source": {
+        "table": 1,
+        "row": 3,
+        "headers": [
+          "评分项",
+          "要求",
+          "分值"
+        ],
+        "cells": [
+          "常规巡检",
+          "每月完成一次现场巡检，记录运行状态与遗留事项。",
+          "15 分"
+        ]
+      },
+      "section_id": "sec_20db7822d8a0",
+      "status": "covered",
+      "evidence": "",
+      "revision": 1,
+      "section_missing": false
+    },
+    {
+      "item_id": "t1-r4",
+      "title": "验收交付",
+      "score": "15 分",
+      "source": {
+        "table": 1,
+        "row": 4,
+        "headers": [
+          "评分项",
+          "要求",
+          "分值"
+        ],
+        "cells": [
+          "验收交付",
+          "提交维护简报、维修记录和项目经理复核确认单。",
+          "15 分"
+        ]
+      },
+      "section_id": "sec_96b0b8010d5e",
+      "status": "missing_evidence",
+      "evidence": "待补项目经理复核确认单样表",
+      "revision": 1,
+      "section_missing": false
+    }
+  ],
+  "manualChange": "每次巡检结束后，由项目经理核对设备清单并确认遗留问题责任人。",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "staleResponseStatus": 409
+}

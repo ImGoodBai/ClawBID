@@ -37,3 +37,9 @@
 `workspace-handoff.mp4` 使用园区设备维护合成项目。开头整理本次 Workspace API 的真实请求和状态码。中段录制 ClawBID 界面中的章节复核、保存与 Word 导出操作。结尾展示同次下载的 DOCX 渲染页及其中的新增句子。
 
 `clawbid-workspace-reviewed.docx` 为界面直接导出的文件。`workspace-demo-reviewed-gui.png` 为保存后的界面。`workspace-demo-result.json` 记录请求状态、章节版本与 DOCX 校验值。应用内模型引擎处于关闭状态。
+
+## 园区维护评分预览
+
+`scoring-to-word.mp4` 取自本地浏览器实录。`scoring-responses.png` 和 `scoring-workspace-reviewed.png` 来自同次运行。`park-maintenance-reviewed.docx` 是通过工作台直接下载的文件。三张页面图取自其 LibreOffice 渲染，目录页保留原件中的更新提示。`workspace-word-hero.png` 并排展示巡检章节与 Word 正文局部，绿色框为后加的标注。
+
+`scoring-demo-result.json` 记录三条合成评分、工作台保存结果和版本回读。演示期间关闭应用内模型引擎。 [公开源码与样例](https://github.com/ImGoodBai/ClawBID/tree/3be41e54d5c4689fb7b6b9724192c274d9589e50)

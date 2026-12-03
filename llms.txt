@@ -2,7 +2,7 @@
 
 > Open-source bid/tender/proposal workspace shared by humans and AI agents. 中文：面向人和AI Agent的开源标书工作台。
 
-Version covered: ClawBID 1.1.0-rc.1 Workspace preview. The default branch contains the early GoodAI code and this project presentation. Earlier public ClawBID source snapshot: https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb.
+The Workspace scoring demo uses commit 3be41e54d5c4689fb7b6b9724192c274d9589e50 on branch workspace/scoring-preview. The default branch contains the early GoodAI code and this project presentation.
 
 ## Product facts
 
@@ -20,6 +20,10 @@ Apache-2.0 for the published ClawBID preview source, third-party NOTICE applies.
 - [Capabilities and evidence](docs/public/capabilities.md)
 - [Compatibility and validation tiers](docs/public/compatibility.md)
 - [Quickstart](docs/public/quickstart.md)
+- [Source used in the scoring demo](https://github.com/ImGoodBai/ClawBID/tree/3be41e54d5c4689fb7b6b9724192c274d9589e50)
+- [DOCX scoring sample and steps](https://github.com/ImGoodBai/ClawBID/blob/3be41e54d5c4689fb7b6b9724192c274d9589e50/docs/public/scoring-preview.md)
+- [Exported Word](docs/assets/readme/park-maintenance-reviewed.docx?raw=true)
+- [Scoring demo evidence](docs/assets/readme/scoring-demo-result.json)
 - [Agent modes and handoff guide](docs/public/agent-guide.md)
 - [Agent API supplement](docs/public/agent-api.md)
 - [Agent Skill](skills/aibid-project-orchestrator/SKILL.md)
@@ -33,3 +37,5 @@ Apache-2.0 for the published ClawBID preview source, third-party NOTICE applies.
 ## Runtime contracts
 
 After starting locally, read /agent/skill.md and /agent/openapi.json at the user's actual Base URL. Obtain the local Agent Token from the application, then GET /api/v1/capabilities first. Never infer credentials from examples. Do not call Engine generation when capabilities disables it. Read revisions before updating; on 409 reread. Validate before compile/export; do not claim delivery before export completes.
+
+Use GET /api/v1/projects/{project_id}/scoring-responses to read recognised DOCX scoring rows and chapter associations. PUT /api/v1/projects/{project_id}/scoring-responses/{item_id} accepts document_id, revision, section_id, status, and evidence. DOCX tables remain in the parsed text even when their headers do not match a known scoring table format.

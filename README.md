@@ -6,7 +6,7 @@
 
 *Open-source AI bid / tender proposal workspace with shared GUI and Agent workflows and editable Word export.*
 
-[看 42 秒演示](docs/assets/readme/workspace-handoff.mp4?raw=true) · [下载同次 Word](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true) · [运行本机示例](#04-快速开始)
+[看 13 秒实录](docs/assets/readme/scoring-to-word.mp4?raw=true) · [下载同次 Word](docs/assets/readme/park-maintenance-reviewed.docx?raw=true) · [运行本机示例](#04-快速开始)
 
 [![左侧是 ClawBID 保存后的巡检章节，右侧是同次 Word 的可编辑表格和同一句复核要求](docs/assets/readme/workspace-word-hero.png)](docs/assets/readme/workspace-word-hero.png)
 
@@ -16,7 +16,7 @@
 - **开始使用**　[04 快速开始](#04-快速开始) · [05 在界面中完成一份标书](#05-在界面中完成一份标书) · [06 Agent 接力与两种模式](#06-agent-接力与两种模式)
 - **深入评估**　[07 API 与项目架构](#07-api-与项目架构) · [08 兼容性与常见问题](#08-兼容性与常见问题) · [09 开源沿革与参与](#09-开源沿革与参与)
 
-> 本页介绍 ClawBID 的 Workspace 预览版。主分支承载 GoodAI 早期版本。可从[已公开的 ClawBID 源码快照](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb)运行此前的预览版。
+> 本页演示使用同仓库的 Workspace 评分预览版。主分支保留 GoodAI 早期源码和项目首页。 [演示对应源码](https://github.com/ImGoodBai/ClawBID/tree/3be41e54d5c4689fb7b6b9724192c274d9589e50)
 
 ## 01 适用场景
 
@@ -30,7 +30,18 @@ ClawBID 为投标专员、技术方案编写者和集成开发者提供同一个
 
 ## 02 看演示和 Word 成品
 
-### 现版演示 · 从 Agent 起草到人工复核
+### 园区设备维护 · 从评分表到 Word
+
+导入招标 DOCX 后，评分响应表保留三条原表记录和 **20／15／15 分**。投标人员核对故障响应与常规巡检的对应章节，再把验收交付标为「缺证据」。实录中从评分表打开巡检章节，补一句复核要求，并在界面下载 Word。草稿由脚本通过 Workspace API 写入，应用内模型引擎关闭。
+
+[看 13 秒实录](docs/assets/readme/scoring-to-word.mp4?raw=true) · [下载源招标 DOCX](https://raw.githubusercontent.com/ImGoodBai/ClawBID/3be41e54d5c4689fb7b6b9724192c274d9589e50/examples/park-maintenance-tender.docx) · [下载同次导出的 Word](docs/assets/readme/park-maintenance-reviewed.docx?raw=true) · [核对运行记录](docs/assets/readme/scoring-demo-result.json)
+
+成品保留四个主章节、两个二级标题、职责表和人工补写的复核要求。目录页中的条目和页码由文档编辑器更新目录域后生成。
+
+<p><a href="docs/assets/readme/scoring-word-page-1.png"><img src="docs/assets/readme/scoring-word-page-1.png" width="22%" alt="同次 Word 的封面"></a> <a href="docs/assets/readme/scoring-word-page-2.png"><img src="docs/assets/readme/scoring-word-page-2.png" width="22%" alt="同次 Word 的目录页，打开后更新目录域"></a> <a href="docs/assets/readme/scoring-word-page-3.png"><img src="docs/assets/readme/scoring-word-page-3.png" width="48%" alt="同次 Word 的正文、两级编号、职责表、人工修改和页码"></a></p>
+
+<details>
+<summary>展开 42 秒 Workspace 接力演示</summary>
 
 [![ClawBID 现版演示封面，点击播放 Agent 写入、人工复核与 Word 交付](docs/assets/readme/workspace-handoff-cover.jpg)](docs/assets/readme/workspace-handoff.mp4?raw=true)
 
@@ -38,7 +49,9 @@ ClawBID 为投标专员、技术方案编写者和集成开发者提供同一个
 
 [播放 MP4](docs/assets/readme/workspace-handoff.mp4?raw=true) · [下载同次导出的 Word](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true)
 
-这份 Word 保留本次导出的样子。打开后可更新目录域。当前版本在格式化导出时，已有编号的部分标题会显示重复编号。
+旧演示的 Word 保留当时的导出结果，部分标题存在重复编号。上面的评分预览样稿已修正这一问题。
+
+</details>
 
 <details>
 <summary>原版 GoodAI 快速上手录屏</summary>
@@ -49,9 +62,9 @@ ClawBID 为投标专员、技术方案编写者和集成开发者提供同一个
 
 </details>
 
-### 当前源码导出的 Word
+### 8 页 Word 排版示例
 
-一份方案最终要交给人审阅，先看真实文件：[下载当前版 8 页合成 Word](docs/assets/readme/synthetic-bid-sample.docx?raw=true)。这份 DOCX 是当前源码模拟流程的实际导出，含封面、章节、表格与页码。它证明格式与可编辑能力，内容不是正式投标材料。
+这份 DOCX 来自预置模拟项目的实际导出，含封面、章节、表格与页码。 [下载 8 页合成 Word](docs/assets/readme/synthetic-bid-sample.docx?raw=true)
 
 <p><a href="docs/assets/readme/word-preview.png"><img src="docs/assets/readme/word-preview.png" width="57%" alt="当前版实际导出Word正文：需求响应、实施方案和职责表格"></a> <a href="docs/assets/readme/word-cover.png"><img src="docs/assets/readme/word-cover.png" width="35%" alt="当前版合成Word封面"></a></p>
 
@@ -75,8 +88,9 @@ ClawBID 为投标专员、技术方案编写者和集成开发者提供同一个
 | 工作环节 | 已提供的功能 | 解决的具体问题 |
 |---|---|---|
 | 项目管理 | 新建、查看、删除项目；本机保存与重开；模拟项目入口 | 一份投标任务对应一份工作空间，资料与成果有归属 |
-| 招标文件解析 | 上传文本型 PDF / DOCX，提取文本；Agent 可下载原件、读取文本或触发解析 | 从已有招标文件出发，不必把整份材料手工粘贴进提示词 |
+| 招标文件解析 | 上传文本型 PDF / DOCX。DOCX 正文段落和表格按原顺序提取，Agent 可读取文本或下载原件 | 写在 DOCX 表格里的时限、频次和分值能随原文进入编制流程 |
 | 要求整理 | 技术指标与评分标准抽取、人工确认与编辑；Agent 也可直接写回 | 先核对服务范围、响应要求与评分关注点，再进入写作 |
+| 评分响应表 | 展开原表行，关联响应章节，记录待补证据。GUI 与 Agent 共用数据 | 核对「2 小时响应」来自哪一行、由哪一章回答，以及交付依据是否齐全 |
 | 多级大纲 | 生成目录，编辑标题和写作说明，新增、删除节点，调整结构 | 写正文前决定章节如何回应项目要求 |
 | 分章与全文 | 单章生成、重新生成；按大纲生成全文，查看异步任务进度 | 既能推进整份草稿，也能集中处理需要改动的章节 |
 | 章节编辑 | 查看写作要求、正文和表格，编辑内容并保存 | 人工意见直接进入章节，已有最终稿随保存刷新 |
@@ -94,12 +108,12 @@ ClawBID 为投标专员、技术方案编写者和集成开发者提供同一个
 
 **先用模拟项目走通操作，再接自己的模型与资料。**
 
-以下命令启动[此前公开的源码预览版](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb)，需要 Python 3.12。第 02 节演示的是后续 Workspace 构建。
+以下命令启动第 02 节实际演示的评分预览版，需要 Python 3.12。
 
 ```bash
-git clone https://github.com/ImGoodBai/ClawBID-preview-backup-20261202.git
-cd ClawBID-preview-backup-20261202
-git checkout 4b71f29
+git clone --branch workspace/scoring-preview https://github.com/ImGoodBai/ClawBID.git
+cd ClawBID
+git checkout 3be41e54d5c4689fb7b6b9724192c274d9589e50
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -108,7 +122,9 @@ python app.py
 
 Windows PowerShell 激活使用 `.venv\Scripts\Activate.ps1`。启动后打开 http://127.0.0.1:8000 ，进入项目列表先选“模拟项目”体验；模拟项目使用预置内容。看到可展开的多级大纲后，打开任意已有正文的章节，再到“检验导出”下载 Word。需要生成自己的标书时，在设置中配置模型。
 
-默认数据库为 `aibid.db`，上传与导出在 `uploads/`，配置在 `config/config.json`。备份这些资产可保留项目；也可用 `AIBID_USER_DATA_DIR` 指定独立数据目录。停止服务按 Ctrl+C。不要把个人配置和 Key 提交到公开仓库。[详细启动与备份说明](docs/public/quickstart.md)。
+想看同题评分表，创建普通项目，上传仓库里的 `examples/park-maintenance-tender.docx`，点「评分响应表」。打开原表行和分值无需配置模型。 [园区样例操作步骤](https://github.com/ImGoodBai/ClawBID/blob/3be41e54d5c4689fb7b6b9724192c274d9589e50/docs/public/scoring-preview.md)
+
+默认数据库为 `aibid.db`，上传与导出在 `uploads/`，配置在 `config/config.json`。备份这些资产可保留项目，也可用 `AIBID_USER_DATA_DIR` 指定独立数据目录。停止服务按 Ctrl+C。 [详细启动与备份说明](docs/public/quickstart.md)
 
 ## 05 在界面中完成一份标书
 
@@ -121,6 +137,8 @@ Windows PowerShell 激活使用 `.venv\Scripts\Activate.ps1`。启动后打开 h
 例如编制设备维护方案，先准备服务范围、设备数量、响应时限、巡检频次和交付要求，而不是从一句“帮我写标书”开始。运行 `python examples/generate_sample.py` 可生成合成招标 DOCX，用来练习上传和资料确认。
 
 ### 第二步：确认技术指标与评分标准
+
+遇到有「评分项」和「分值」等表头的 DOCX 表格，可以展开对应的原表行。建好大纲后回到评分响应表，选择响应章节，标为「待确认」「已覆盖」或「缺证据」。投标人员可点「打开章节」跳到正文继续复核，Agent 可经 API 读取同一条记录。 [实机评分响应表](docs/assets/readme/scoring-responses.png)
 
 提取结果分为技术指标与评分标准两部分，你可以直接补充和修正。把服务期限、响应约束、责任边界和评分关注点先核对清楚，后续大纲与章节才有可用依据。示例中要求、评分都明确列出，便于检查章节是否围绕同一组信息展开。
 
@@ -162,13 +180,13 @@ Windows PowerShell 激活使用 `.venv\Scripts\Activate.ps1`。启动后打开 h
 
 ### 一次已验证的接力
 
-在园区设备维护方案中，Codex 先通过 API 写入“需求响应与维护方案”。打开同一章节后，在界面保存下面这句复核要求。
+在园区设备维护样例中，脚本通过 Workspace API 写入大纲和章节。投标人员从评分响应表进入「常规巡检」，在界面保存下面这句复核要求。
 
 > 每次巡检结束后，由项目经理核对设备清单并确认遗留问题责任人。
 
 保存后，API 回读同一节，版本从 1 更新到 2。随后在界面导出的 Word 保留了新增句子和原有表格。这次运行使用 Workspace，ClawBID 端的模型引擎处于关闭状态。
 
-[查看界面保存结果](docs/assets/readme/workspace-demo-reviewed-gui.png) · [下载实际导出的 Word](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true) · [查看请求和验证结果](docs/assets/readme/workspace-demo-result.json)
+[查看界面保存结果](docs/assets/readme/scoring-workspace-reviewed.png) · [下载实际导出的 Word](docs/assets/readme/park-maintenance-reviewed.docx?raw=true) · [查看验证结果](docs/assets/readme/scoring-demo-result.json)
 
 ### 选择 Agent 的运行方式
 
