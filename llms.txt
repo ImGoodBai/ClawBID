@@ -1,0 +1,35 @@
+# ClawBID
+
+> Open-source bid/tender/proposal workspace shared by humans and AI agents. 中文：面向人和AI Agent的开源标书工作台。
+
+Version covered: ClawBID 1.1.0-rc.1 Workspace preview. The default branch contains the early GoodAI code and this project presentation. Earlier public ClawBID source snapshot: https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb.
+
+## Product facts
+
+GUI and Agent API share project sources, specifications, outlines, sections and exports. Workspace mode uses an external agent's own AI and requires no application model key. Engine mode uses a configured OpenAI-compatible model for extraction and generation. Stable section_id, revision conflicts, atomic bulk upsert, status-summary and events support structured coordination. Structure validation is not factual or compliance checking. Export editable Word/DOCX and Markdown.
+
+Python 3.12 recommended; FastAPI + HTML/JS + SQLite; Electron/PyWebView sources available. Text PDF and DOCX parsing; no built-in OCR. Legacy DOC needs Windows Word COM. Mermaid-to-Word needs the desktop service and trusted current Chromium. No built-in knowledge base, web search, plagiarism/disqualification checking, multi-tenant hosting or verified installer. External agents may supply retrieval/tools. Specific Claude/Codex/OpenClaw/Ollama compatibility has not been independently verified. macOS synthetic GUI/API/Word flows checked; real cloud-model quality and Windows use remain unverified.
+
+Apache-2.0 for the published ClawBID preview source, third-party NOTICE applies. No hosted model quota. Users pay model/agent/hardware/deployment costs. Cloud calls send content to configured providers. Human review of facts, qualifications, pricing and commitments is required.
+
+## Read in order
+
+- [中文概览](README.md)
+- [English overview](README.en.md)
+- [Product, workflow and architecture](docs/public/overview.md)
+- [Capabilities and evidence](docs/public/capabilities.md)
+- [Compatibility and validation tiers](docs/public/compatibility.md)
+- [Quickstart](docs/public/quickstart.md)
+- [Agent modes and handoff guide](docs/public/agent-guide.md)
+- [Agent API supplement](docs/public/agent-api.md)
+- [Agent Skill](skills/aibid-project-orchestrator/SKILL.md)
+- [FAQ: license, costs, models, formats, limitations](docs/public/faq.md)
+- [Related projects: author descriptions, not comparative tests](docs/public/related-projects.md)
+- [Privacy](docs/public/privacy.md)
+- [Limitations](docs/public/limitations.md)
+- [License](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/blob/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb/LICENSE)
+- [Third-party attribution](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/blob/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb/NOTICE)
+
+## Runtime contracts
+
+After starting locally, read /agent/skill.md and /agent/openapi.json at the user's actual Base URL. Obtain the local Agent Token from the application, then GET /api/v1/capabilities first. Never infer credentials from examples. Do not call Engine generation when capabilities disables it. Read revisions before updating; on 409 reread. Validate before compile/export; do not claim delivery before export completes.

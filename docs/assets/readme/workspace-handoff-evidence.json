@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "label": "测试驱动HTTP协议演示；非具体Agent客户端实测；合成项目；无应用模型Key/无云模型调用",
+  "project_id": 1,
+  "agentContentVisible": true,
+  "humanEditPersisted": true,
+  "wordDownloaded": true,
+  "finalContainsHumanEdit": true,
+  "downloadedWordContainsHumanEdit": true,
+  "revisionAfterGui": 2,
+  "steps": [
+    "HTTP读取Skill与capabilities，确认Engine未启用",
+    "HTTP创建合成项目并PUT技术要求/评分、大纲与章节",
+    "HTTP validate→compile→validate→status-summary",
+    "GUI实际打开同一章节，显示HTTP写入内容",
+    "GUI人工补充并保存，v1 GET确认内容与revision变更",
+    "GUI直接导出/下载Word，抽文确认人工补充在DOCX"
+  ]
+}

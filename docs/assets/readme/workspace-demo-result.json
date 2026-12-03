@@ -1,0 +1,69 @@
+{
+  "project": "园区设备维护方案 · 合成演示",
+  "projectId": 2,
+  "section": "需求响应与维护方案",
+  "initialLine": "关键故障在接报后 2 小时内响应，记录发现时间、处置措施和复核结果。",
+  "humanLine": "每次巡检结束后，由项目经理核对设备清单并确认遗留问题责任人。",
+  "revisionBefore": 1,
+  "revisionAfter": 2,
+  "engineConfigured": false,
+  "calls": [
+    {
+      "method": "GET",
+      "endpoint": "/capabilities",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "endpoint": "/projects",
+      "status": 201
+    },
+    {
+      "method": "PUT",
+      "endpoint": "/projects/2/specifications",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "endpoint": "/projects/2/outline",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/projects/2/sections",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "endpoint": "/projects/2/sections/sec_122ff61b5ead",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "endpoint": "/projects/2/sections/sec_bfea19e3c729",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "endpoint": "/projects/2/validate",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "endpoint": "/projects/2/document:compile",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/projects/2/sections",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/projects/2/document",
+      "status": 200
+    }
+  ],
+  "docxContainsHumanEdit": true,
+  "docxSHA256": "462efbaf792d5e77da3c6b55826032d15d9858b1ed12edb5a5eb2c308d9fb9e3"
+}
