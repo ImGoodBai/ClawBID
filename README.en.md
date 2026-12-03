@@ -1,14 +1,14 @@
 # ClawBID — a shared bid-writing workspace for humans and AI agents
 
-[简体中文](README.md) · English · [Quickstart](docs/public/quickstart.md) · [Agent guide](docs/public/agent-guide.md) · [Editable Word sample](docs/assets/readme/synthetic-bid-sample.docx?raw=true)
+[Watch the 42-second demo](docs/assets/readme/workspace-handoff.mp4?raw=true) · [Download the Word file from the demo](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true) · [Run the local example](#run-locally) · [简体中文](README.md)
 
 ClawBID is an open-source AI bid / tender / proposal document workspace. It connects tender text, technical requirements and scoring criteria, editable outlines, section writing, and Word delivery in one project. People use the GUI; external agents read and write the same project through a versioned API.
 
 > This page introduces the ClawBID Workspace preview. The default branch contains the early GoodAI code. An earlier ClawBID source snapshot is available [here](https://github.com/ImGoodBai/ClawBID-preview-backup-20261202/tree/4b71f29b99be1251c1a54eca5aa8cd1ef637adeb).
 
-![Actual synthetic-project section workspace](docs/assets/readme/section-edit.png)
+![A review note saved in the ClawBID workspace appears below the editable table in the exported Word file](docs/assets/readme/workspace-word-hero.png)
 
-*Actual application screenshot, cropped to remove navigation and notification overlays. All demo content is synthetic / mocked, not a real cloud-model quality benchmark.*
+The workspace and Word file show the same synthetic maintenance project and the same review note.
 
 ## Why this workspace
 

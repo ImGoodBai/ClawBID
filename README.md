@@ -1,12 +1,16 @@
 # ClawBID 古德标书
 
-**开源 AI 标书生成器。人和 AI Agent 在同一个项目里读招标文件、编写技术方案，再导出可编辑 Word。**
+**开源 AI 标书工作台。用你已有的 Agent 起草投标技术方案，在同一个项目里复核和改稿，再导出可编辑 Word。**
 
-Agent 可以先写巡检方案，你打开工作台核对响应时限、修改一节正文，然后把修改后的版本导出。你也可以直接用图形界面，从评分标准和大纲开始编制。
+演示里，Agent 先写好巡检章节，投标人员在工作台补充项目经理复核要求，导出的 Word 保留了这句话和职责表。也可以直接用图形界面解析招标文件、确认评分标准、编制大纲和正文。
 
 *Open-source AI bid / tender proposal workspace with shared GUI and Agent workflows and editable Word export.*
 
-[看操作演示](#02-看演示和-word-成品) · [下载 Word 样稿](docs/assets/readme/synthetic-bid-sample.docx?raw=true) · [本机运行](#04-快速开始) · [English](README.en.md) · [官网](https://clawbid.cn/)
+[看 42 秒演示](docs/assets/readme/workspace-handoff.mp4?raw=true) · [下载同次 Word](docs/assets/readme/clawbid-workspace-reviewed.docx?raw=true) · [运行本机示例](#04-快速开始)
+
+[![左侧是 ClawBID 保存后的巡检章节，右侧是同次 Word 的可编辑表格和同一句复核要求](docs/assets/readme/workspace-word-hero.png)](docs/assets/readme/workspace-word-hero.png)
+
+[English](README.en.md) · [Agent 接入](#06-agent-接力与两种模式) · [官网](https://clawbid.cn/)
 
 - **了解产品**　[01 适用场景](#01-适用场景) · [02 看演示和 Word 成品](#02-看演示和-word-成品) · [03 完整功能](#03-完整功能)
 - **开始使用**　[04 快速开始](#04-快速开始) · [05 在界面中完成一份标书](#05-在界面中完成一份标书) · [06 Agent 接力与两种模式](#06-agent-接力与两种模式)
@@ -256,11 +260,11 @@ API 覆盖源文件、要求、大纲、章节、任务与导出。外部 Agent 
 
 ### 相关开源项目与选择
 
-开源标书工具各有侧重，先列出你必需的能力，再核对对应版本。以下简介依据各项目的公开 README。
+我们参考了几款开源标书工具在上手、证据关联和写作流程上的设计。
 
-- [OpenBidKit / 易标](https://github.com/FB208/OpenBidKit_Yibiao)：作者定位为 AI 智能标书写作工具箱，介绍技术与商务内容、企业资料以及检查类功能，适合继续核对一体化功能范围与部署要求。
-- [LingYan Bid Agent / 灵燕](https://github.com/joychin/LingYan-Bid-Agent)：作者强调原文依据、人工确认和可审阅 Word，值得关注其证据关联、资料沉淀与交付审阅设计。
-- [BidCraft / 标书匠](https://github.com/zeronezer/bidcraft)：作者面向工程技术标，介绍对话式编制、工程事实与工法知识，适合核对工程领域的结构与素材需求。
+- 易标提供桌面发行包、实机操作教程，并展示排版和 Word 导出。 [OpenBidKit / 易标](https://github.com/FB208/OpenBidKit_Yibiao)
+- 灵燕展示如何围绕评分项整理招标原文依据，以及如何通过修订和批注审阅 Word。 [LingYan Bid Agent / 灵燕](https://github.com/joychin/LingYan-Bid-Agent)
+- 标书匠围绕工程技术标组织文件、目录、正文编辑器与对话编制。 [BidCraft / 标书匠](https://github.com/zeronezer/bidcraft)
 
 - 中标狗把评分点拆解、偏离表和可编辑 Word 作为主要交付，并展示实际导出页。[bid-dog](https://github.com/shandianT/bid-dog)
 - AI 智能投标系统覆盖从标讯筛选到投标管理，适合研究招投标全流程工具的读者。[AItoubiao](https://github.com/cyberdaddyleo/AItoubiao)
